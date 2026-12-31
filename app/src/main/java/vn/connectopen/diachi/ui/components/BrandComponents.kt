@@ -11,32 +11,28 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -75,7 +71,7 @@ import java.util.Locale
 @Composable
 fun DiaChiLogoImage(
     size: Dp = 40.dp,
-    cornerRadius: Dp = 10.dp,
+    cornerRadius: Dp = 11.dp,
     modifier: Modifier = Modifier
 ) {
     Image(
@@ -97,17 +93,17 @@ fun StatusPill(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(8.dp),
         color = backgroundColor
     ) {
         Text(
             text = text,
             color = textColor,
             fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
     }
 }
@@ -125,8 +121,8 @@ fun ConnectAuthorCard(
     val palette = LocalBrandPalette.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surfaceLowest,
+        shape = RoundedCornerShape(18.dp),
+        color = palette.surfaceLow,
         border = BorderStroke(1.dp, palette.surfaceStroke)
     ) {
         Row(
@@ -136,7 +132,7 @@ fun ConnectAuthorCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            DiaChiLogoImage(size = 40.dp, cornerRadius = 10.dp)
+            DiaChiLogoImage(size = 42.dp, cornerRadius = 11.dp)
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -149,20 +145,20 @@ fun ConnectAuthorCard(
                     Text(
                         text = stringResource(R.string.app_name),
                         color = palette.textPrimary,
-                        fontSize = 14.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = palette.accentPrimary.copy(alpha = 0.15f)
+                        shape = RoundedCornerShape(7.dp),
+                        color = palette.accentContainer
                     ) {
                         Text(
                             text = "v${BuildConfig.VERSION_NAME}",
-                            color = palette.accentPrimary,
+                            color = palette.onAccentContainer,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
@@ -204,7 +200,7 @@ fun ConnectAuthorCard(
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = palette.tonalButtonBg,
+                            containerColor = palette.surfaceLowest,
                             contentColor = palette.textPrimary
                         )
                     ) {
@@ -370,7 +366,7 @@ fun PinAddressDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WardDetailBottomSheet(
     detail: WardDetailState,
@@ -399,18 +395,49 @@ fun WardDetailBottomSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 24.dp),
+                .padding(bottom = 26.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Top Verification / GPS Status Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.detail_unit_code, ward.code),
+                    color = palette.textSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(palette.mintAccent)
+                    )
+                    Text(
+                        text = stringResource(R.string.detail_verified_resolution),
+                        color = palette.mintAccent,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
             detail.gpsLookup?.let { gps ->
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     color = if (gps.isExactPolygonHit) palette.badgeKeptBg else palette.badgeSplitBg
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -434,113 +461,149 @@ fun WardDetailBottomSheet(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = ward.name,
-                    color = palette.textPrimary,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Text(
-                    text = ward.provinceName,
-                    color = palette.accentPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = stringResource(R.string.detail_unit_code, ward.code),
-                    color = palette.textSecondary,
-                    fontSize = 12.sp
-                )
-            }
-
-            // Metrics strip
-            Row(
+            // Option 3 Hero Cobalt Highlight Bento Box
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                shape = RoundedCornerShape(20.dp),
+                color = palette.surface,
+                border = BorderStroke(1.5.dp, palette.accentPrimary.copy(alpha = 0.45f))
             ) {
-                MetricMiniCard(
-                    label = stringResource(R.string.detail_postal_code),
-                    value = ward.postalCode.ifBlank { "—" },
-                    modifier = Modifier.weight(1f)
-                )
-                MetricMiniCard(
-                    label = stringResource(R.string.detail_area),
-                    value = stringResource(R.string.detail_area_value, ward.areaKm2),
-                    modifier = Modifier.weight(1f)
-                )
-                MetricMiniCard(
-                    label = stringResource(R.string.detail_population),
-                    value = popFormatted,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.detail_current_area_tag),
+                        color = palette.accentPrimary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 0.6.sp
+                    )
+                    Text(
+                        text = ward.name,
+                        color = palette.textPrimary,
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = (-0.4).sp
+                    )
+                    Text(
+                        text = ward.provinceName,
+                        color = palette.textSecondary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (ward.postalCode.isNotBlank()) {
+                            InlineMetricPill(value = ward.postalCode)
+                        }
+                        InlineMetricPill(value = stringResource(R.string.detail_area_value, ward.areaKm2))
+                        InlineMetricPill(value = popFormatted)
+                    }
+                }
             }
 
-            if (ward.resolution.isNotBlank()) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = palette.surfaceLow,
-                    border = BorderStroke(1.dp, palette.surfaceStroke),
-                    modifier = Modifier.fillMaxWidth()
+            // Formed from & Legal Resolution Bento Box
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = palette.surfaceLow,
+                border = BorderStroke(1.dp, palette.surfaceStroke)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Gavel,
-                            contentDescription = null,
-                            tint = palette.accentPrimary,
-                            modifier = Modifier.size(18.dp)
+                    Text(
+                        text = stringResource(R.string.detail_formed_from, detail.mappings.size),
+                        color = palette.textSecondary,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 0.4.sp
+                    )
+
+                    if (detail.mappings.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.detail_no_old_items),
+                            color = palette.textPrimary,
+                            fontSize = 13.sp
                         )
-                        Column {
-                            Text(
-                                text = stringResource(R.string.detail_resolution),
-                                color = palette.textSecondary,
-                                fontSize = 11.sp
-                            )
-                            Text(
-                                text = ward.resolution,
-                                color = palette.textPrimary,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            detail.mappings.forEach { m ->
+                                LegacySourceRow(mapping = m)
+                            }
+                        }
+                    }
+
+                    if (ward.resolution.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = palette.surfaceLowest,
+                            border = BorderStroke(1.dp, palette.surfaceStroke),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Gavel,
+                                    contentDescription = null,
+                                    tint = palette.accentPrimary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = ward.resolution,
+                                    color = palette.textPrimary,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            // Quick Actions
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            // Option 3 Primary Full-Width Copy Button + 2-Column Secondary Row
+            Button(
+                onClick = { onCopyAddress(formattedAddress) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.accentPrimary,
+                    contentColor = Color.White
+                )
             ) {
-                Button(
-                    onClick = { onCopyAddress(formattedAddress) },
-                    modifier = Modifier.defaultMinSize(minHeight = 44.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = palette.accentPrimary,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text(
-                        text = stringResource(R.string.action_copy),
-                        modifier = Modifier.padding(start = 6.dp),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(17.dp))
+                Text(
+                    text = stringResource(R.string.detail_copy_full_cta),
+                    modifier = Modifier.padding(start = 8.dp),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 FilledTonalButton(
                     onClick = onPinWard,
-                    modifier = Modifier.defaultMinSize(minHeight = 44.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 44.dp),
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = palette.tonalButtonBg,
+                        containerColor = palette.surfaceLow,
                         contentColor = palette.textPrimary
                     )
                 ) {
@@ -549,22 +612,31 @@ fun WardDetailBottomSheet(
                         text = stringResource(R.string.action_pin),
                         modifier = Modifier.padding(start = 6.dp),
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
                     )
                 }
 
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = {
                         onOpenMaps(ward.centerLat, ward.centerLon, "${ward.name}, ${ward.provinceName}")
                     },
-                    modifier = Modifier.defaultMinSize(minHeight = 44.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 44.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = palette.surfaceLow,
+                        contentColor = palette.textPrimary
+                    )
                 ) {
                     Icon(Icons.Outlined.Map, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(
                         text = stringResource(R.string.action_open_maps),
                         modifier = Modifier.padding(start = 6.dp),
-                        fontSize = 13.sp
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
                     )
                 }
 
@@ -582,37 +654,15 @@ fun WardDetailBottomSheet(
                         onShare(shareBody)
                     },
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, palette.surfaceStroke),
+                    contentPadding = PaddingValues(horizontal = 12.dp)
                 ) {
-                    Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text(
-                        text = stringResource(R.string.action_share),
-                        modifier = Modifier.padding(start = 6.dp),
-                        fontSize = 13.sp
+                    Icon(
+                        Icons.Outlined.Share,
+                        contentDescription = stringResource(R.string.action_share),
+                        modifier = Modifier.size(16.dp)
                     )
-                }
-            }
-
-            HorizontalDivider(color = palette.dividerSep)
-
-            Text(
-                text = stringResource(R.string.detail_formed_from, detail.mappings.size),
-                color = palette.textPrimary,
-                fontSize = 14.5.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            if (detail.mappings.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.detail_no_old_items),
-                    color = palette.textSecondary,
-                    fontSize = 13.sp
-                )
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    detail.mappings.forEach { m ->
-                        LegacySourceRow(mapping = m)
-                    }
                 }
             }
         }
@@ -620,38 +670,26 @@ fun WardDetailBottomSheet(
 }
 
 @Composable
-private fun MetricMiniCard(
-    label: String,
+private fun InlineMetricPill(
     value: String,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalBrandPalette.current
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = palette.surfaceLow,
+        shape = RoundedCornerShape(10.dp),
+        color = palette.bgPrimary,
         border = BorderStroke(1.dp, palette.surfaceStroke)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                text = label,
-                color = palette.textSecondary,
-                fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = value,
-                color = palette.textPrimary,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        Text(
+            text = value,
+            color = palette.textPrimary,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+        )
     }
 }
 
@@ -662,12 +700,12 @@ private fun LegacySourceRow(mapping: MappingEntry) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = palette.surfaceLow,
+        color = palette.surfaceLowest,
         border = BorderStroke(1.dp, palette.surfaceStroke)
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(11.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

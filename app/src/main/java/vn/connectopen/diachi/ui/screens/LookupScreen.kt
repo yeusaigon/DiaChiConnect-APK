@@ -17,25 +17,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.BookmarkAdd
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,8 +46,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,14 +53,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import vn.connectopen.diachi.R
 import vn.connectopen.diachi.data.MappingEntry
 import vn.connectopen.diachi.data.ParsedAddressResult
@@ -71,6 +73,18 @@ import vn.connectopen.diachi.data.WardUnit
 import vn.connectopen.diachi.ui.DiaChiUiState
 import vn.connectopen.diachi.ui.components.StatusPill
 import vn.connectopen.diachi.ui.theme.LocalBrandPalette
+
+private data class HeroConversionCandidate(
+    val wardCode: String,
+    val wardUnit: WardUnit?,
+    val headlineShort: String,
+    val formattedNew: String,
+    val provinceLine: String,
+    val streetContext: String,
+    val oldSourceLine: String,
+    val scopeBadge: String?,
+    val isPartial: Boolean
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,200 +112,374 @@ fun LookupScreen(
         stringResource(R.string.sample_query_4)
     )
 
+    val trimmed = state.query.trim()
+    val heroMatch = if (trimmed.length >= 2) {
+        resolveHeroCandidate(state, formatCopy)
+    } else {
+        null
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .background(palette.bgPrimary),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Hero Search & Offline GPS Card
+        // 1. Wise-Style Split Converter Bento Block (Old Input ⇅ New Result)
         item {
-            Surface(
+            Column(
                 modifier = Modifier
                     .widthIn(max = 760.dp)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = palette.surfaceLowest,
-                border = BorderStroke(1.dp, palette.surfaceStroke)
+                    .fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                // TOP BOX: Input Old or New Address
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.surfaceLow,
+                    border = BorderStroke(1.dp, palette.surfaceStroke)
                 ) {
-                    Text(
-                        text = stringResource(R.string.lookup_hero_subtitle),
-                        color = palette.textSecondary,
-                        fontSize = 12.5.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-
-                    OutlinedTextField(
-                        value = state.query,
-                        onValueChange = onQueryChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
+                    Column(
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
-                                text = stringResource(R.string.search_hint),
-                                fontSize = 14.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                text = stringResource(R.string.converter_input_label),
+                                color = palette.textSecondary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 0.5.sp
                             )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Search,
-                                contentDescription = null,
-                                tint = palette.accentPrimary
-                            )
-                        },
-                        trailingIcon = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (state.query.isEmpty()) {
-                                    TextButton(
-                                        onClick = {
+                            Text(
+                                text = if (state.query.isEmpty()) {
+                                    stringResource(R.string.converter_paste_short)
+                                } else {
+                                    stringResource(R.string.action_clear)
+                                },
+                                color = palette.accentPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clickable {
+                                        if (state.query.isEmpty()) {
                                             val clip = clipboard.getText()?.text?.trim().orEmpty()
                                             if (clip.isNotEmpty()) {
                                                 onQueryChange(clip)
                                                 keyboard?.hide()
                                             }
+                                        } else {
+                                            onQueryChange("")
                                         }
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.ContentPaste,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.action_paste_convert),
-                                            modifier = Modifier.padding(start = 4.dp),
-                                            fontSize = 12.5.sp,
-                                            fontWeight = FontWeight.Bold
+                                    }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (state.query.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.search_hint),
+                                    color = palette.textSecondary.copy(alpha = 0.65f),
+                                    fontSize = 15.5.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            BasicTextField(
+                                value = state.query,
+                                onValueChange = onQueryChange,
+                                singleLine = true,
+                                textStyle = TextStyle(
+                                    color = palette.textPrimary,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                cursorBrush = SolidColor(palette.accentPrimary),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(
+                                    onSearch = {
+                                        onSubmitQuery()
+                                        keyboard?.hide()
+                                    }
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+
+                // OVERLAPPING CENTER SWAP PILL (⇅) ON THE CUT LINE
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .zIndex(2f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .requiredSize(38.dp)
+                            .clickable {
+                                val nextMode = when (state.filterMode) {
+                                    SearchFilterMode.ALL -> SearchFilterMode.OLD_TO_NEW
+                                    SearchFilterMode.OLD_TO_NEW -> SearchFilterMode.NEW_UNITS
+                                    SearchFilterMode.NEW_UNITS -> SearchFilterMode.SPLIT_ONLY
+                                    SearchFilterMode.SPLIT_ONLY -> SearchFilterMode.ALL
+                                }
+                                onFilterModeChange(nextMode)
+                            },
+                        shape = CircleShape,
+                        color = palette.accentPrimary,
+                        border = BorderStroke(3.5.dp, palette.bgPrimary),
+                        shadowElevation = 4.dp
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.SwapVert,
+                                contentDescription = stringResource(R.string.filter_old_to_new),
+                                tint = Color.White,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                    }
+                }
+
+                // BOTTOM BOX: Converted Output Bento Card
+                if (trimmed.length < 2) {
+                    // Clean Interactive Example / Idle Bento Card
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onQueryChange(sampleQueries.first()) },
+                        shape = RoundedCornerShape(20.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.5.dp, palette.accentPrimary.copy(alpha = 0.55f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.converter_output_label),
+                                    color = palette.mintAccent,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 0.5.sp
+                                )
+                                Text(
+                                    text = stringResource(R.string.bento_sample_title) + " ›",
+                                    color = palette.accentPrimary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.converter_idle_hint),
+                                color = palette.textPrimary,
+                                fontSize = 14.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                lineHeight = 20.sp
+                            )
+                            Text(
+                                text = stringResource(R.string.lookup_hero_subtitle),
+                                color = palette.textSecondary,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                } else if (heroMatch != null) {
+                    // Live Matched Output Bento Card
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.5.dp, palette.accentPrimary)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.converter_output_label),
+                                        color = palette.mintAccent,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        letterSpacing = 0.5.sp
+                                    )
+                                    heroMatch.scopeBadge?.let { badge ->
+                                        StatusPill(
+                                            text = badge,
+                                            backgroundColor = if (heroMatch.isPartial) palette.badgeSplitBg else palette.badgeKeptBg,
+                                            textColor = if (heroMatch.isPartial) palette.badgeSplitText else palette.badgeKeptText
                                         )
                                     }
-                                } else {
-                                    IconButton(onClick = { onQueryChange("") }) {
+                                }
+                                Text(
+                                    text = stringResource(R.string.action_details),
+                                    color = palette.accentPrimary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier
+                                        .clickable {
+                                            onOpenWardDetail(heroMatch.wardCode, heroMatch.streetContext)
+                                        }
+                                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                                )
+                            }
+
+                            Text(
+                                text = heroMatch.headlineShort,
+                                color = palette.textPrimary,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.Black,
+                                lineHeight = 26.sp
+                            )
+
+                            if (heroMatch.provinceLine.isNotBlank()) {
+                                Text(
+                                    text = heroMatch.provinceLine,
+                                    color = palette.textSecondary,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+
+                            if (heroMatch.oldSourceLine.isNotBlank()) {
+                                Text(
+                                    text = stringResource(R.string.arrow_old_to_new, heroMatch.oldSourceLine),
+                                    color = palette.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                            }
+
+                            if (state.parsedAddress?.isMultiSplit == true) {
+                                Text(
+                                    text = stringResource(R.string.converter_multi_split_note),
+                                    color = palette.badgeSplitText,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = { onCopyText(heroMatch.formattedNew) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = 44.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = palette.accentPrimary,
+                                        contentColor = Color.White
+                                    )
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.ContentCopy,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.converter_copy_full_cta),
+                                        modifier = Modifier.padding(start = 6.dp),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
+                                    )
+                                }
+
+                                heroMatch.wardUnit?.let { unit ->
+                                    FilledTonalButton(
+                                        onClick = {
+                                            onPinWard(unit, heroMatch.streetContext, heroMatch.oldSourceLine)
+                                        },
+                                        modifier = Modifier.defaultMinSize(minHeight = 44.dp),
+                                        shape = RoundedCornerShape(14.dp),
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                        colors = ButtonDefaults.filledTonalButtonColors(
+                                            containerColor = palette.bgPrimary,
+                                            contentColor = palette.textPrimary
+                                        )
+                                    ) {
                                         Icon(
-                                            imageVector = Icons.Outlined.Close,
-                                            contentDescription = stringResource(R.string.action_clear)
+                                            Icons.Outlined.BookmarkAdd,
+                                            contentDescription = stringResource(R.string.action_pin),
+                                            modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
                             }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = palette.accentPrimary,
-                            unfocusedBorderColor = palette.surfaceStroke,
-                            focusedContainerColor = palette.surfaceLow,
-                            unfocusedContainerColor = palette.surfaceLow
-                        ),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(
-                            onSearch = {
-                                onSubmitQuery()
-                                keyboard?.hide()
-                            }
-                        )
-                    )
-
-                    // Filter chips + GPS One-Tap button
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        val filters = listOf(
-                            SearchFilterMode.ALL to R.string.filter_all,
-                            SearchFilterMode.OLD_TO_NEW to R.string.filter_old_to_new,
-                            SearchFilterMode.NEW_UNITS to R.string.filter_new_only,
-                            SearchFilterMode.SPLIT_ONLY to R.string.filter_split_only
-                        )
-                        filters.forEach { (mode, labelRes) ->
-                            val selected = state.filterMode == mode
-                            FilterChip(
-                                selected = selected,
-                                onClick = { onFilterModeChange(mode) },
-                                label = {
-                                    Text(
-                                        text = stringResource(labelRes),
-                                        fontSize = 12.sp,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                    )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = palette.accentContainer,
-                                    selectedLabelColor = palette.onAccentContainer
-                                )
-                            )
                         }
                     }
-
-                    FilledTonalButton(
-                        onClick = onRequestGpsLookup,
-                        enabled = !state.isLocatingGps && state.dbReady,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 46.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = palette.accentContainer,
-                            contentColor = palette.onAccentContainer
-                        )
+                } else {
+                    // Searching or Empty State inside Bottom Card
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = palette.surfaceLow,
+                        border = BorderStroke(1.dp, palette.surfaceStroke)
                     ) {
-                        if (state.isLocatingGps) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = palette.onAccentContainer
-                            )
-                            Text(
-                                text = stringResource(R.string.action_gps_checking),
-                                modifier = Modifier.padding(start = 8.dp),
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Outlined.MyLocation,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.action_gps_here),
-                                modifier = Modifier.padding(start = 8.dp),
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                    state.gpsNoticeRes?.let { noticeRes ->
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = palette.badgeSplitBg,
-                            modifier = Modifier.fillMaxWidth()
+                        Column(
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Info,
-                                    contentDescription = null,
-                                    tint = palette.badgeSplitText,
-                                    modifier = Modifier.size(17.dp)
+                            if (state.isSearching) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(16.dp),
+                                        strokeWidth = 2.dp,
+                                        color = palette.accentPrimary
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.checking_updates),
+                                        color = palette.textSecondary,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.empty_search_title),
+                                    color = palette.textPrimary,
+                                    fontSize = 14.5.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = stringResource(noticeRes),
-                                    color = palette.badgeSplitText,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.Medium
+                                    text = stringResource(R.string.empty_search_body),
+                                    color = palette.textSecondary,
+                                    fontSize = 12.5.sp
                                 )
                             }
                         }
@@ -300,10 +488,225 @@ fun LookupScreen(
             }
         }
 
-        val trimmed = state.query.trim()
+        // 2. 2-Column 1-Tap Bento Shortcuts (GPS Offline + Quick Pinned / Sample)
+        item {
+            val topPin = state.pinnedAddresses.firstOrNull()
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 760.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 68.dp)
+                        .clickable(enabled = !state.isLocatingGps && state.dbReady) {
+                            onRequestGpsLookup()
+                        },
+                    shape = RoundedCornerShape(16.dp),
+                    color = palette.surfaceLow,
+                    border = BorderStroke(1.dp, palette.surfaceStroke)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            if (state.isLocatingGps) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
+                                    color = palette.accentPrimary
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Outlined.MyLocation,
+                                    contentDescription = null,
+                                    tint = palette.accentPrimary,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.bento_gps_title),
+                                color = palette.accentPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Text(
+                            text = if (state.isLocatingGps) {
+                                stringResource(R.string.action_gps_checking)
+                            } else {
+                                stringResource(R.string.bento_gps_sub)
+                            },
+                            color = palette.textSecondary,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                if (topPin != null) {
+                    val quickCopy = formatCopy(
+                        topPin.streetNote,
+                        topPin.wardName,
+                        topPin.provinceName,
+                        topPin.postalCode
+                    )
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 68.dp)
+                            .clickable { onCopyText(quickCopy) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surfaceLow,
+                        border = BorderStroke(1.dp, palette.surfaceStroke)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LocationOn,
+                                    contentDescription = null,
+                                    tint = palette.mintAccent,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = "${topPin.label} (Ghim)",
+                                    color = palette.mintAccent,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Text(
+                                text = topPin.wardName,
+                                color = palette.textSecondary,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                } else {
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 68.dp)
+                            .clickable { onQueryChange(sampleQueries[2]) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surfaceLow,
+                        border = BorderStroke(1.dp, palette.surfaceStroke)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.bento_sample_title),
+                                color = palette.mintAccent,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 1
+                            )
+                            Text(
+                                text = sampleQueries[2],
+                                color = palette.textSecondary,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // GPS Permission / Boundary Notice
+        state.gpsNoticeRes?.let { noticeRes ->
+            item {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = palette.badgeSplitBg,
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = null,
+                            tint = palette.badgeSplitText,
+                            modifier = Modifier.size(17.dp)
+                        )
+                        Text(
+                            text = stringResource(noticeRes),
+                            color = palette.badgeSplitText,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            }
+        }
+
+        // Filter Chips Strip (always crisp and 1-tap accessible)
+        item {
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 760.dp)
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val filters = listOf(
+                    SearchFilterMode.ALL to R.string.filter_all,
+                    SearchFilterMode.OLD_TO_NEW to R.string.filter_old_to_new,
+                    SearchFilterMode.NEW_UNITS to R.string.filter_new_only,
+                    SearchFilterMode.SPLIT_ONLY to R.string.filter_split_only
+                )
+                filters.forEach { (mode, labelRes) ->
+                    val selected = state.filterMode == mode
+                    FilterChip(
+                        selected = selected,
+                        onClick = { onFilterModeChange(mode) },
+                        shape = RoundedCornerShape(10.dp),
+                        label = {
+                            Text(
+                                text = stringResource(labelRes),
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = palette.accentContainer,
+                            selectedLabelColor = palette.onAccentContainer
+                        )
+                    )
+                }
+            }
+        }
+
         if (trimmed.length < 2) {
-            // Quick Pinned Strip when user has saved addresses
-            if (state.pinnedAddresses.isNotEmpty()) {
+            if (state.pinnedAddresses.size > 1) {
                 item {
                     QuickPinnedStrip(
                         pinned = state.pinnedAddresses.take(4),
@@ -314,15 +717,14 @@ fun LookupScreen(
                 }
             }
 
-            // Recent Lookups
             if (state.recentQueries.isNotEmpty()) {
                 item {
                     Surface(
                         modifier = Modifier
                             .widthIn(max = 760.dp)
                             .fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = palette.surfaceLowest,
+                        shape = RoundedCornerShape(18.dp),
+                        color = palette.surfaceLow,
                         border = BorderStroke(1.dp, palette.surfaceStroke)
                     ) {
                         Column(
@@ -354,7 +756,8 @@ fun LookupScreen(
                                 state.recentQueries.forEach { q ->
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
-                                        color = palette.tonalButtonBg,
+                                        color = palette.surfaceLowest,
+                                        border = BorderStroke(1.dp, palette.surfaceStroke),
                                         modifier = Modifier.clickable { onQueryChange(q) }
                                     ) {
                                         Row(
@@ -384,14 +787,13 @@ fun LookupScreen(
                 }
             }
 
-            // Quick Try Samples
             item {
                 Surface(
                     modifier = Modifier
                         .widthIn(max = 760.dp)
                         .fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = palette.surfaceLowest,
+                    shape = RoundedCornerShape(18.dp),
+                    color = palette.surfaceLow,
                     border = BorderStroke(1.dp, palette.surfaceStroke)
                 ) {
                     Column(
@@ -411,7 +813,7 @@ fun LookupScreen(
                             sampleQueries.forEach { sample ->
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = palette.surfaceLow,
+                                    color = palette.surfaceLowest,
                                     border = BorderStroke(1.dp, palette.surfaceStroke),
                                     modifier = Modifier.clickable { onQueryChange(sample) }
                                 ) {
@@ -419,7 +821,7 @@ fun LookupScreen(
                                         text = sample,
                                         color = palette.accentPrimary,
                                         fontSize = 12.5.sp,
-                                        fontWeight = FontWeight.Medium,
+                                        fontWeight = FontWeight.SemiBold,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
                                     )
                                 }
@@ -429,20 +831,37 @@ fun LookupScreen(
                 }
             }
         } else {
-            // Smart Parsed Address Banner (when pasted/comma-separated address matches)
             state.parsedAddress?.let { parsed ->
-                item {
-                    ParsedAddressConversionCard(
-                        parsed = parsed,
-                        formatCopy = formatCopy,
-                        onCopyText = onCopyText,
-                        onOpenWardDetail = { ward -> onOpenWardDetail(ward.code, parsed.streetPrefix) },
-                        onPinWard = { ward, hint -> onPinWard(ward, parsed.streetPrefix, hint) }
-                    )
+                val wardsByCode = parsed.wards.associateBy { it.code }
+                val candidates = if (parsed.mappings.isNotEmpty()) {
+                    parsed.mappings.mapNotNull { m ->
+                        wardsByCode[m.newWardCode]?.let { w -> w to m }
+                    }.distinctBy { (w, m) -> "${w.code}_${m.scope}" }
+                } else {
+                    parsed.wards.map { it to null }
+                }
+                if (candidates.size > 1) {
+                    item {
+                        SectionHeaderRow(title = stringResource(R.string.converter_card_title))
+                    }
+                    items(candidates.drop(1).take(4), key = { (w, m) -> "split_${w.code}_${m?.id ?: 0L}" }) { (ward, mapping) ->
+                        val formatted = formatCopy(
+                            parsed.streetPrefix,
+                            ward.name,
+                            ward.provinceName,
+                            ward.postalCode
+                        )
+                        WardResultCard(
+                            ward = ward,
+                            formattedAddress = formatted,
+                            onClick = { onOpenWardDetail(ward.code, parsed.streetPrefix) },
+                            onCopy = onCopyText,
+                            onPin = { onPinWard(ward, parsed.streetPrefix, mapping?.formatOldFull() ?: ward.legacySummary) }
+                        )
+                    }
                 }
             }
 
-            // Old-to-New Mapping Hits
             if (state.matchedMappings.isNotEmpty()) {
                 item {
                     SectionHeaderRow(
@@ -454,12 +873,11 @@ fun LookupScreen(
                         mapping = mapping,
                         formattedNew = formatCopy("", mapping.newWardName, mapping.newProvinceName, ""),
                         onClick = { onOpenWardDetail(mapping.newWardCode, "") },
-                        onCopy = { onCopyText(it) }
+                        onCopy = onCopyText
                     )
                 }
             }
 
-            // New Ward Hits
             if (state.matchedWards.isNotEmpty()) {
                 item {
                     SectionHeaderRow(
@@ -471,45 +889,9 @@ fun LookupScreen(
                         ward = ward,
                         formattedAddress = formatCopy("", ward.name, ward.provinceName, ward.postalCode),
                         onClick = { onOpenWardDetail(ward.code, "") },
-                        onCopy = { onCopyText(it) },
+                        onCopy = onCopyText,
                         onPin = { onPinWard(ward, "", ward.legacySummary) }
                     )
-                }
-            }
-
-            // Empty State
-            if (!state.isSearching &&
-                state.parsedAddress == null &&
-                state.matchedMappings.isEmpty() &&
-                state.matchedWards.isEmpty()
-            ) {
-                item {
-                    Surface(
-                        modifier = Modifier
-                            .widthIn(max = 760.dp)
-                            .fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = palette.surfaceLowest,
-                        border = BorderStroke(1.dp, palette.surfaceStroke)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.empty_search_title),
-                                color = palette.textPrimary,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = stringResource(R.string.empty_search_body),
-                                color = palette.textSecondary,
-                                fontSize = 13.sp
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -518,14 +900,86 @@ fun LookupScreen(
     }
 }
 
+private fun resolveHeroCandidate(
+    state: DiaChiUiState,
+    formatCopy: (String, String, String, String) -> String
+): HeroConversionCandidate? {
+    state.parsedAddress?.let { parsed ->
+        val wardsByCode = parsed.wards.associateBy { it.code }
+        val firstPair = if (parsed.mappings.isNotEmpty()) {
+            parsed.mappings.firstNotNullOfOrNull { m ->
+                wardsByCode[m.newWardCode]?.let { w -> w to m }
+            }
+        } else {
+            parsed.wards.firstOrNull()?.let { it to null }
+        }
+        if (firstPair != null) {
+            val (ward, mapping) = firstPair
+            val isPartial = mapping != null &&
+                !mapping.scope.equals("toàn bộ", ignoreCase = true) &&
+                !mapping.isRecent2026
+            return HeroConversionCandidate(
+                wardCode = ward.code,
+                wardUnit = ward,
+                headlineShort = listOf(parsed.streetPrefix, ward.name)
+                    .filter { it.isNotBlank() }
+                    .joinToString(", "),
+                formattedNew = formatCopy(parsed.streetPrefix, ward.name, ward.provinceName, ward.postalCode),
+                provinceLine = listOf(ward.provinceName, ward.postalCode.takeIf { it.isNotBlank() }?.let { "Mã BC $it" })
+                    .filterNotNull()
+                    .joinToString(" · "),
+                streetContext = parsed.streetPrefix,
+                oldSourceLine = mapping?.formatOldFull() ?: ward.legacySummary,
+                scopeBadge = mapping?.scope?.replaceFirstChar { it.uppercase() },
+                isPartial = isPartial
+            )
+        }
+    }
+
+    state.matchedMappings.firstOrNull()?.let { m ->
+        val ward = state.matchedWards.firstOrNull { it.code == m.newWardCode }
+        val isPartial = !m.scope.equals("toàn bộ", ignoreCase = true) && !m.isRecent2026
+        return HeroConversionCandidate(
+            wardCode = m.newWardCode,
+            wardUnit = ward,
+            headlineShort = m.newWardName,
+            formattedNew = formatCopy("", m.newWardName, m.newProvinceName, ward?.postalCode.orEmpty()),
+            provinceLine = m.newProvinceName,
+            streetContext = "",
+            oldSourceLine = m.formatOldFull(),
+            scopeBadge = m.scope.replaceFirstChar { it.uppercase() },
+            isPartial = isPartial
+        )
+    }
+
+    state.matchedWards.firstOrNull()?.let { w ->
+        return HeroConversionCandidate(
+            wardCode = w.code,
+            wardUnit = w,
+            headlineShort = w.name,
+            formattedNew = formatCopy("", w.name, w.provinceName, w.postalCode),
+            provinceLine = listOf(w.provinceName, w.postalCode.takeIf { it.isNotBlank() }?.let { "Mã BC $it" })
+                .filterNotNull()
+                .joinToString(" · "),
+            streetContext = "",
+            oldSourceLine = w.legacySummary,
+            scopeBadge = null,
+            isPartial = false
+        )
+    }
+
+    return null
+}
+
 @Composable
 private fun SectionHeaderRow(title: String) {
     val palette = LocalBrandPalette.current
     Text(
         text = title,
         color = palette.textSecondary,
-        fontSize = 12.5.sp,
-        fontWeight = FontWeight.Bold,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = 0.3.sp,
         modifier = Modifier
             .widthIn(max = 760.dp)
             .fillMaxWidth()
@@ -545,8 +999,8 @@ private fun QuickPinnedStrip(
         modifier = Modifier
             .widthIn(max = 760.dp)
             .fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surfaceLowest,
+        shape = RoundedCornerShape(18.dp),
+        color = palette.surfaceLow,
         border = BorderStroke(1.dp, palette.surfaceStroke)
     ) {
         Column(
@@ -573,13 +1027,13 @@ private fun QuickPinnedStrip(
                     Icon(
                         imageVector = Icons.Outlined.LocationOn,
                         contentDescription = null,
-                        tint = palette.accentPrimary,
+                        tint = palette.mintAccent,
                         modifier = Modifier.size(18.dp)
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = item.label,
-                            color = palette.accentPrimary,
+                            color = palette.mintAccent,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -607,160 +1061,6 @@ private fun QuickPinnedStrip(
 }
 
 @Composable
-private fun ParsedAddressConversionCard(
-    parsed: ParsedAddressResult,
-    formatCopy: (String, String, String, String) -> String,
-    onCopyText: (String) -> Unit,
-    onOpenWardDetail: (WardUnit) -> Unit,
-    onPinWard: (WardUnit, String) -> Unit
-) {
-    val palette = LocalBrandPalette.current
-    Surface(
-        modifier = Modifier
-            .widthIn(max = 760.dp)
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surfaceLowest,
-        border = BorderStroke(1.5.dp, palette.accentPrimary.copy(alpha = 0.55f))
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                StatusPill(
-                    text = stringResource(R.string.converter_card_title),
-                    backgroundColor = palette.accentContainer,
-                    textColor = palette.onAccentContainer
-                )
-            }
-
-            if (parsed.streetPrefix.isNotBlank()) {
-                Text(
-                    text = stringResource(R.string.converter_street_kept, parsed.streetPrefix),
-                    color = palette.textSecondary,
-                    fontSize = 12.5.sp
-                )
-            }
-
-            if (parsed.isMultiSplit) {
-                Text(
-                    text = stringResource(R.string.converter_multi_split_note),
-                    color = palette.badgeSplitText,
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            val wardsByCode = parsed.wards.associateBy { it.code }
-            val candidateWards = if (parsed.mappings.isNotEmpty()) {
-                parsed.mappings.mapNotNull { m ->
-                    wardsByCode[m.newWardCode]?.let { w -> w to m }
-                }.distinctBy { (w, m) -> "${w.code}_${m.scope}" }
-            } else {
-                parsed.wards.map { it to null }
-            }
-
-            candidateWards.take(4).forEachIndexed { idx, (ward, mapping) ->
-                if (idx > 0) HorizontalDivider(color = palette.dividerSep)
-                val formatted = formatCopy(
-                    parsed.streetPrefix,
-                    ward.name,
-                    ward.provinceName,
-                    ward.postalCode
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = formatted,
-                            color = palette.textPrimary,
-                            fontSize = 15.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.weight(1f)
-                        )
-                        mapping?.let {
-                            val isPartial = !it.scope.equals("toàn bộ", ignoreCase = true)
-                            StatusPill(
-                                text = it.scope.replaceFirstChar { c -> c.uppercase() },
-                                backgroundColor = if (isPartial) palette.badgeSplitBg else palette.badgeKeptBg,
-                                textColor = if (isPartial) palette.badgeSplitText else palette.badgeKeptText
-                            )
-                        }
-                    }
-
-                    val oldLine = mapping?.formatOldFull() ?: ward.legacySummary
-                    Text(
-                        text = stringResource(R.string.arrow_old_to_new, oldLine),
-                        color = palette.textSecondary,
-                        fontSize = 12.sp
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = { onCopyText(formatted) },
-                            modifier = Modifier.defaultMinSize(minHeight = 40.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = palette.accentPrimary,
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Text(
-                                text = stringResource(R.string.action_copy),
-                                modifier = Modifier.padding(start = 5.dp),
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        FilledTonalButton(
-                            onClick = { onPinWard(ward, oldLine) },
-                            modifier = Modifier.defaultMinSize(minHeight = 40.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = palette.tonalButtonBg,
-                                contentColor = palette.textPrimary
-                            )
-                        ) {
-                            Icon(Icons.Outlined.BookmarkAdd, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Text(
-                                text = stringResource(R.string.action_pin),
-                                modifier = Modifier.padding(start = 5.dp),
-                                fontSize = 12.5.sp
-                            )
-                        }
-
-                        TextButton(
-                            onClick = { onOpenWardDetail(ward) },
-                            modifier = Modifier.defaultMinSize(minHeight = 40.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_details),
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun MappingResultCard(
     mapping: MappingEntry,
     formattedNew: String,
@@ -775,8 +1075,8 @@ fun MappingResultCard(
             .widthIn(max = 760.dp)
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surfaceLowest,
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surfaceLow,
         border = BorderStroke(1.dp, palette.surfaceStroke)
     ) {
         Row(
@@ -809,7 +1109,7 @@ fun MappingResultCard(
                         text = "${mapping.newWardName}, ${mapping.newProvinceName}",
                         color = palette.textPrimary,
                         fontSize = 14.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -858,8 +1158,8 @@ fun WardResultCard(
             .widthIn(max = 760.dp)
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surfaceLowest,
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surfaceLow,
         border = BorderStroke(1.dp, palette.surfaceStroke)
     ) {
         Row(
@@ -879,12 +1179,12 @@ fun WardResultCard(
                         text = ward.name,
                         color = palette.textPrimary,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.ExtraBold
                     )
                     if (ward.postalCode.isNotBlank()) {
                         StatusPill(
                             text = stringResource(R.string.badge_postal, ward.postalCode),
-                            backgroundColor = palette.surface,
+                            backgroundColor = palette.surfaceLowest,
                             textColor = palette.accentPrimary
                         )
                     }

@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DiaChi Connect</string>
+    <string name="app_name">New Address</string>
+    <string name="app_name_store">Địa Chỉ Mới: Vietnam Converter</string>
     <string name="author_name">Phan Minh Trí</string>
 
     <!-- Bottom / Rail Navigation -->
-    <string name="nav_lookup">Lookup</string>
+    <string name="nav_lookup">Convert</string>
     <string name="nav_catalog">Directory</string>
     <string name="nav_pinned">Pinned</string>
     <string name="nav_settings">Settings</string>
 
-    <!-- Lookup Screen -->
+    <!-- Lookup Screen (Wise-Style Split Converter Bento) -->
+    <string name="status_offline_100">Offline 100%</string>
     <string name="lookup_hero_subtitle">Vietnam Old ↔ New Address Converter · 34 Provinces · 3,321 Wards</string>
-    <string name="search_hint">Type old/new ward or paste a full old address…</string>
+    <string name="converter_input_label">TYPE OR PASTE OLD / NEW ADDRESS</string>
+    <string name="converter_output_label">MERGED RESULT (NEW)</string>
+    <string name="converter_paste_short">Paste</string>
+    <string name="converter_idle_hint">Type any ward or paste an old address for instant conversion</string>
+    <string name="converter_copy_full_cta">Copy new address</string>
+    <string name="bento_gps_title">Where am I?</string>
+    <string name="bento_gps_sub">Offline GPS scan</string>
+    <string name="bento_quick_copy">Tap to copy</string>
+    <string name="bento_sample_title">Try quick example</string>
+    <string name="search_hint">e.g. Phường 4, Quận Gò Vấp, TP.HCM…</string>
     <string name="action_paste_convert">Paste</string>
     <string name="action_clear">Clear</string>
     <string name="action_gps_here">My Current Location</string>
@@ -33,7 +44,7 @@
 
     <!-- Smart Converter Output -->
     <string name="converter_card_title">Smart Address Conversion</string>
-    <string name="converter_street_kept">Street / House kept: %1$s</string>
+    <string name="converter_street_kept">Kept: %1$s</string>
     <string name="converter_multi_split_note">This legacy unit was divided; choose the matching area:</string>
 
     <!-- Results & Cards -->
@@ -59,24 +70,27 @@
     <!-- Common Actions -->
     <string name="action_copy">Copy</string>
     <string name="action_pin">Pin</string>
-    <string name="action_open_maps">Maps</string>
+    <string name="action_open_maps">Google Maps</string>
     <string name="action_share">Share</string>
-    <string name="action_details">Details</string>
+    <string name="action_details">Details ›</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
     <string name="copied_snackbar">Copied: %1$s</string>
 
     <!-- Detail Sheet -->
+    <string name="detail_verified_resolution">Verified</string>
+    <string name="detail_current_area_tag">CURRENT ADMINISTRATIVE UNIT</string>
     <string name="detail_unit_code">Admin Code: %1$s</string>
-    <string name="detail_postal_code">Postal Code</string>
+    <string name="detail_postal_code">Postal</string>
     <string name="detail_area">Area</string>
     <string name="detail_area_value">%1$.2f km²</string>
     <string name="detail_population">Population</string>
     <string name="detail_resolution">Legal Resolution</string>
-    <string name="detail_formed_from">Formed from legacy units (%1$d)</string>
+    <string name="detail_formed_from">MERGED FROM LEGACY UNITS (%1$d)</string>
     <string name="detail_no_old_items">Retained / aligned under updated administrative directory.</string>
     <string name="detail_old_alt">Alternate legacy spelling: %1$s</string>
+    <string name="detail_copy_full_cta">Copy full address</string>
 
     <!-- Pin Dialog -->
     <string name="pin_dialog_title">Pin to Quick Address Book</string>
@@ -115,7 +129,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark (OLED)</string>
     <string name="brand_color_label">Accent</string>
-    <string name="brand_palette_name">Default</string>
+    <string name="brand_palette_name">Cobalt Mint</string>
     <string name="color_material_you">Material You</string>
     <string name="settings_copy_format">Default Copy Format</string>
     <string name="copy_format_full">Full (Phường X, Thành phố Y)</string>
@@ -128,7 +142,7 @@
 
     <string name="settings_legal_privacy">Legal, Privacy &amp; Open Data</string>
     <string name="disclaimer_non_gov_title">Government Non-Affiliation Disclaimer</string>
-    <string name="disclaimer_non_gov_body">DiaChi Connect is an independent community utility and is NOT affiliated with or endorsed by any government agency. Data is provided for reference lookup; please verify against official public decrees and the National Population Database for formal legal filings.</string>
+    <string name="disclaimer_non_gov_body">Địa Chỉ Mới (New Address VN) is an independent community utility and is NOT affiliated with or endorsed by any government agency. Data is provided for reference lookup; please verify against official public decrees and the National Population Database for formal legal filings.</string>
     <string name="privacy_summary_title">Privacy &amp; Data Safety</string>
     <string name="privacy_summary_body" formatted="false">• Zero ads, zero analytics trackers, zero personal data collection.\n• Pinned addresses and search history remain 100% locally on your device.\n• Location permission (GPS) is optional, requested only when tapped, and matched strictly offline against bundled ward polygons.</string>
     <string name="open_data_sources_title">Open Data Attribution</string>

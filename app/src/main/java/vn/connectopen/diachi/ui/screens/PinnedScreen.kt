@@ -106,8 +106,8 @@ fun PinnedScreen(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = palette.accentPrimary,
                         unfocusedBorderColor = palette.surfaceStroke,
-                        focusedContainerColor = palette.surfaceLowest,
-                        unfocusedContainerColor = palette.surfaceLowest
+                        focusedContainerColor = palette.surfaceLow,
+                        unfocusedContainerColor = palette.surfaceLow
                     )
                 )
             }
@@ -119,8 +119,8 @@ fun PinnedScreen(
                     modifier = Modifier
                         .widthIn(max = 760.dp)
                         .fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = palette.surfaceLowest,
+                    shape = RoundedCornerShape(18.dp),
+                    color = palette.surfaceLow,
                     border = BorderStroke(1.dp, palette.surfaceStroke)
                 ) {
                     Column(
@@ -162,8 +162,8 @@ fun PinnedScreen(
                         .widthIn(max = 760.dp)
                         .fillMaxWidth()
                         .clickable { onOpenWardDetail(item) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = palette.surfaceLowest,
+                    shape = RoundedCornerShape(18.dp),
+                    color = palette.surfaceLow,
                     border = BorderStroke(1.dp, palette.surfaceStroke)
                 ) {
                     Column(
@@ -247,7 +247,7 @@ fun PinnedScreen(
                             Button(
                                 onClick = { onCopyAddress(formattedNew) },
                                 modifier = Modifier.defaultMinSize(minHeight = 40.dp),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = palette.accentPrimary,
@@ -272,7 +272,7 @@ fun PinnedScreen(
                                     )
                                 },
                                 modifier = Modifier.defaultMinSize(minHeight = 40.dp),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Icon(Icons.Outlined.Map, contentDescription = null, modifier = Modifier.size(15.dp))

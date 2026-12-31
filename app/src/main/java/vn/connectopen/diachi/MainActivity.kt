@@ -20,18 +20,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,6 +48,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -61,6 +63,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -78,7 +81,6 @@ import vn.connectopen.diachi.ui.DiaChiViewModel
 import vn.connectopen.diachi.ui.MainTab
 import vn.connectopen.diachi.ui.components.DiaChiLogoImage
 import vn.connectopen.diachi.ui.components.PinAddressDialog
-import vn.connectopen.diachi.ui.components.StatusPill
 import vn.connectopen.diachi.ui.components.UpdateAvailableDialog
 import vn.connectopen.diachi.ui.components.WardDetailBottomSheet
 import vn.connectopen.diachi.ui.screens.CatalogScreen
@@ -192,7 +194,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val navItems = listOf(
-                    NavDestination(MainTab.LOOKUP, R.string.nav_lookup, Icons.Outlined.Search),
+                    NavDestination(MainTab.LOOKUP, R.string.nav_lookup, Icons.Outlined.SwapVert),
                     NavDestination(MainTab.CATALOG, R.string.nav_catalog, Icons.Outlined.Explore),
                     NavDestination(MainTab.PINNED, R.string.nav_pinned, Icons.Outlined.Bookmark),
                     NavDestination(MainTab.SETTINGS, R.string.nav_settings, Icons.Outlined.Settings)
@@ -215,17 +217,37 @@ class MainActivity : ComponentActivity() {
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        DiaChiLogoImage(size = 32.dp, cornerRadius = 8.dp)
+                                        DiaChiLogoImage(size = 32.dp, cornerRadius = 9.dp)
                                         Text(
                                             text = stringResource(R.string.app_name),
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.ExtraBold
+                                            fontSize = 20.sp,
+                                            fontWeight = FontWeight.Black,
+                                            letterSpacing = (-0.5).sp
                                         )
-                                        if (!BuildConfig.ENABLE_GITHUB_UPDATES) {
-                                            StatusPill(
-                                                text = "Offline",
-                                                backgroundColor = palette.accentContainer,
-                                                textColor = palette.onAccentContainer
+                                    }
+                                },
+                                actions = {
+                                    Surface(
+                                        shape = RoundedCornerShape(999.dp),
+                                        color = palette.mintContainer,
+                                        modifier = Modifier.padding(end = 12.dp)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(7.dp)
+                                                    .clip(CircleShape)
+                                                    .background(palette.mintAccent)
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.status_offline_100),
+                                                color = palette.onMintContainer,
+                                                fontSize = 11.5.sp,
+                                                fontWeight = FontWeight.Bold
                                             )
                                         }
                                     }

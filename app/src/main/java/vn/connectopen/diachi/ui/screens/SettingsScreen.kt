@@ -102,7 +102,7 @@ fun SettingsScreen(
                                         .defaultMinSize(minHeight = 52.dp)
                                         .clickable { onThemeModeChange(mode) },
                                     shape = RoundedCornerShape(12.dp),
-                                    color = if (selected) palette.accentContainer else palette.tonalButtonBg,
+                                    color = if (selected) palette.accentContainer else palette.surfaceLowest,
                                     border = BorderStroke(
                                         1.dp,
                                         if (selected) palette.accentPrimary else palette.surfaceStroke
@@ -149,7 +149,7 @@ fun SettingsScreen(
                                         .defaultMinSize(minHeight = 40.dp)
                                         .clickable { onDynamicColorChange(false) },
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (!state.dynamicColorEnabled) palette.accentContainer else palette.tonalButtonBg,
+                                    color = if (!state.dynamicColorEnabled) palette.accentContainer else palette.surfaceLowest,
                                     border = BorderStroke(
                                         1.dp,
                                         if (!state.dynamicColorEnabled) palette.accentPrimary else palette.surfaceStroke
@@ -182,7 +182,7 @@ fun SettingsScreen(
                                         .defaultMinSize(minHeight = 40.dp)
                                         .clickable { onDynamicColorChange(true) },
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (state.dynamicColorEnabled) palette.accentContainer else palette.tonalButtonBg,
+                                    color = if (state.dynamicColorEnabled) palette.accentContainer else palette.surfaceLowest,
                                     border = BorderStroke(
                                         1.dp,
                                         if (state.dynamicColorEnabled) palette.accentPrimary else palette.surfaceStroke
@@ -390,8 +390,8 @@ private fun SettingsCard(
     val palette = LocalBrandPalette.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surfaceLowest,
+        shape = RoundedCornerShape(18.dp),
+        color = palette.surfaceLow,
         border = BorderStroke(1.dp, palette.surfaceStroke)
     ) {
         Column(

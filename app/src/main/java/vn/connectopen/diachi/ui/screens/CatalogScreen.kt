@@ -97,8 +97,8 @@ fun CatalogScreen(
                 modifier = Modifier
                     .widthIn(max = 760.dp)
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = palette.surfaceLowest,
+                shape = RoundedCornerShape(18.dp),
+                color = palette.surfaceLow,
                 border = BorderStroke(1.dp, palette.surfaceStroke)
             ) {
                 Column(
@@ -189,7 +189,14 @@ fun CatalogScreen(
                         value = state.catalogFilterQuery,
                         onValueChange = onFilterQueryChange,
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(hintRes), fontSize = 13.5.sp) },
+                        placeholder = {
+                            Text(
+                                text = stringResource(hintRes),
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         leadingIcon = {
                             Icon(Icons.Outlined.Search, contentDescription = null, tint = palette.accentPrimary)
                         },
@@ -205,8 +212,8 @@ fun CatalogScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = palette.accentPrimary,
                             unfocusedBorderColor = palette.surfaceStroke,
-                            focusedContainerColor = palette.surfaceLow,
-                            unfocusedContainerColor = palette.surfaceLow
+                            focusedContainerColor = palette.surfaceLowest,
+                            unfocusedContainerColor = palette.surfaceLowest
                         )
                     )
 
@@ -261,8 +268,8 @@ fun CatalogScreen(
                             .widthIn(max = 760.dp)
                             .fillMaxWidth()
                             .clickable { onOpenNewProvince(prov) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = palette.surfaceLowest,
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surfaceLow,
                         border = BorderStroke(1.dp, palette.surfaceStroke)
                     ) {
                         Row(

@@ -1,21 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DiaChi Connect</string>
+    <string name="app_name">Địa Chỉ Mới</string>
+    <string name="app_name_store">Địa Chỉ Mới: Tra Cứu Sáp Nhập</string>
     <string name="author_name">Phan Minh Trí</string>
 
     <!-- Bottom / Rail Navigation -->
-    <string name="nav_lookup">Tra cứu</string>
-    <string name="nav_catalog">Danh mục</string>
+    <string name="nav_lookup">Quy đổi</string>
+    <string name="nav_catalog">Tỉnh thành</string>
     <string name="nav_pinned">Đã ghim</string>
     <string name="nav_settings">Cài đặt</string>
 
-    <!-- Lookup Screen -->
-    <string name="lookup_hero_subtitle">Đổi địa chỉ cũ ↔ mới toàn quốc · 34 Tỉnh/Thành · 3.321 Phường/Xã</string>
-    <string name="search_hint">Gõ tên xã/phường hoặc dán địa chỉ cũ…</string>
+    <!-- Lookup Screen (Wise-Style Split Converter Bento) -->
+    <string name="status_offline_100">Offline 100%</string>
+    <string name="lookup_hero_subtitle">Đổi địa chỉ cũ ↔ mới toàn quốc · 34 Tỉnh · 3.321 ĐVHC</string>
+    <string name="converter_input_label">NHẬP / DÁN ĐỊA CHỈ CŨ HOẶC MỚI</string>
+    <string name="converter_output_label">SAU SÁP NHẬP (MỚI)</string>
+    <string name="converter_paste_short">Dán clipboard</string>
+    <string name="converter_idle_hint">Gõ tên phường/xã hoặc dán địa chỉ bất kỳ để xem địa chỉ mới tức thì</string>
+    <string name="converter_copy_full_cta">Sao chép địa chỉ mới</string>
+    <string name="bento_gps_title">Đang đứng đâu?</string>
+    <string name="bento_gps_sub">Quét GPS Offline</string>
+    <string name="bento_quick_copy">Chạm chép nhanh</string>
+    <string name="bento_sample_title">Thử quy đổi mẫu</string>
+    <string name="search_hint">VD: P. 4, Q. Gò Vấp, TP.HCM…</string>
     <string name="action_paste_convert">Dán</string>
     <string name="action_clear">Xóa</string>
     <string name="action_gps_here">Vị trí hiện tại của tôi</string>
-    <string name="action_gps_checking">Đang xác định vị trí offline…</string>
+    <string name="action_gps_checking">Đang quét GPS offline…</string>
     <string name="gps_rationale_title">Xác định Phường/Xã mới bằng GPS</string>
     <string name="gps_rationale_body">Ứng dụng chỉ đọc tọa độ một lần ngay trên máy để đối chiếu ranh giới 3.321 Phường/Xã hoàn toàn offline. Tọa độ không bao giờ được gửi ra ngoài.</string>
     <string name="gps_allow_cta">Cho phép vị trí</string>
@@ -33,7 +44,7 @@
 
     <!-- Smart Converter Output -->
     <string name="converter_card_title">Quy đổi địa chỉ thông minh</string>
-    <string name="converter_street_kept">Số nhà / Đường giữ nguyên: %1$s</string>
+    <string name="converter_street_kept">Giữ nguyên: %1$s</string>
     <string name="converter_multi_split_note">Địa danh cũ được chia tách; hãy chọn đúng phần khu vực tương ứng:</string>
 
     <!-- Results & Cards -->
@@ -47,7 +58,7 @@
     <string name="sample_query_4">Thuận An, Bình Dương</string>
     <string name="clear_history_short">Xóa lịch sử</string>
     <string name="empty_search_title">Không tìm thấy kết quả phù hợp</string>
-    <string name="empty_search_body">Thử gõ tên không dấu, tên phường/xã cũ hoặc chọn trực tiếp trong tab Danh mục.</string>
+    <string name="empty_search_body">Thử gõ tên không dấu, tên phường/xã cũ hoặc chọn trực tiếp trong tab Tỉnh thành.</string>
     <string name="badge_postal">Mã BC: %1$s</string>
     <string name="badge_merged_province">Hợp nhất</string>
     <string name="badge_kept_province">Giữ tên tỉnh</string>
@@ -59,28 +70,31 @@
     <!-- Common Actions -->
     <string name="action_copy">Sao chép</string>
     <string name="action_pin">Ghim nhớ</string>
-    <string name="action_open_maps">Bản đồ</string>
+    <string name="action_open_maps">Google Maps</string>
     <string name="action_share">Chia sẻ</string>
-    <string name="action_details">Chi tiết</string>
+    <string name="action_details">Chi tiết ›</string>
     <string name="action_save">Lưu</string>
     <string name="action_cancel">Hủy</string>
     <string name="action_delete">Xóa</string>
     <string name="copied_snackbar">Đã chép: %1$s</string>
 
     <!-- Detail Sheet -->
+    <string name="detail_verified_resolution">Đã xác thực</string>
+    <string name="detail_current_area_tag">ĐỊA PHẬN HIỆN TẠI</string>
     <string name="detail_unit_code">Mã ĐVHC: %1$s</string>
-    <string name="detail_postal_code">Mã bưu chính</string>
+    <string name="detail_postal_code">Mã BC</string>
     <string name="detail_area">Diện tích</string>
     <string name="detail_area_value">%1$.2f km²</string>
     <string name="detail_population">Dân số</string>
     <string name="detail_resolution">Căn cứ pháp lý</string>
-    <string name="detail_formed_from">Hình thành từ các đơn vị cũ (%1$d)</string>
+    <string name="detail_formed_from">NGUỒN HỢP NHẤT (%1$d)</string>
     <string name="detail_no_old_items">Giữ nguyên / điều chỉnh theo danh mục hành chính mới.</string>
     <string name="detail_old_alt">Tên danh mục cũ khác: %1$s</string>
+    <string name="detail_copy_full_cta">Sao chép địa chỉ đầy đủ</string>
 
     <!-- Pin Dialog -->
     <string name="pin_dialog_title">Ghim vào Sổ nhớ địa chỉ</string>
-    <string name="pin_label_hint">Nhãn gợi nhớ (VD: Nhà riêng, Công ty, Quê…)</string>
+    <string name="pin_label_hint">Nhãn gợi nhớ (VD: Nhà riêng, Cơ quan, Quê…)</string>
     <string name="pin_street_hint">Số nhà / Đường (tùy chọn)</string>
     <string name="pin_preset_home">Nhà riêng</string>
     <string name="pin_preset_work">Cơ quan</string>
@@ -115,7 +129,7 @@
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối (OLED)</string>
     <string name="brand_color_label">Bảng màu</string>
-    <string name="brand_palette_name">Mặc định</string>
+    <string name="brand_palette_name">Cobalt Mint</string>
     <string name="color_material_you">Material You</string>
     <string name="settings_copy_format">Định dạng sao chép mặc định</string>
     <string name="copy_format_full">Đầy đủ (Phường X, Thành phố Y)</string>
@@ -128,7 +142,7 @@
 
     <string name="settings_legal_privacy">Pháp lý, Quyền riêng tư &amp; Nguồn dữ liệu</string>
     <string name="disclaimer_non_gov_title">Tuyên bố Miễn trừ Cơ quan Nhà nước</string>
-    <string name="disclaimer_non_gov_body">DiaChi Connect là ứng dụng tiện ích cộng đồng độc lập, KHÔNG thuộc và KHÔNG đại diện cho bất kỳ cơ quan Chính phủ hay đơn vị hành chính nào. Dữ liệu chỉ phục vụ tra cứu tham khảo; khi làm thủ tục pháp lý quan trọng vui lòng đối chiếu với văn bản chính thức và Cơ sở dữ liệu quốc gia về Dân cư.</string>
+    <string name="disclaimer_non_gov_body">Địa Chỉ Mới là ứng dụng tiện ích cộng đồng độc lập, KHÔNG thuộc và KHÔNG đại diện cho bất kỳ cơ quan Chính phủ hay đơn vị hành chính nào. Dữ liệu chỉ phục vụ tra cứu tham khảo; khi làm thủ tục pháp lý quan trọng vui lòng đối chiếu với văn bản chính thức và Cơ sở dữ liệu quốc gia về Dân cư.</string>
     <string name="privacy_summary_title">Quyền riêng tư &amp; An toàn dữ liệu</string>
     <string name="privacy_summary_body" formatted="false">• Không quảng cáo, không theo dõi hành vi, không thu thập dữ liệu cá nhân.\n• Sổ địa chỉ đã ghim và lịch sử tìm kiếm lưu 100% cục bộ trên thiết bị.\n• Quyền Vị trí (GPS) chỉ xin khi bạn chủ động bấm kiểm tra vị trí đang đứng và xử lý hoàn toàn offline bằng dữ liệu ranh giới tích hợp sẵn.</string>
     <string name="open_data_sources_title">Nguồn dữ liệu mở &amp; Ghi công</string>

@@ -102,6 +102,7 @@ fun StatusPill(
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
@@ -366,7 +367,7 @@ fun PinAddressDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun WardDetailBottomSheet(
     detail: WardDetailState,
@@ -401,14 +402,17 @@ fun WardDetailBottomSheet(
             // Top Verification / GPS Status Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.detail_unit_code, ward.code),
                     color = palette.textSecondary,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -424,7 +428,9 @@ fun WardDetailBottomSheet(
                         text = stringResource(R.string.detail_verified_resolution),
                         color = palette.mintAccent,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -493,11 +499,12 @@ fun WardDetailBottomSheet(
                         fontWeight = FontWeight.SemiBold
                     )
 
-                    Row(
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         if (ward.postalCode.isNotBlank()) {
                             InlineMetricPill(value = ward.postalCode)
@@ -602,6 +609,7 @@ fun WardDetailBottomSheet(
                         .weight(1f)
                         .defaultMinSize(minHeight = 44.dp),
                     shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = palette.surfaceLow,
                         contentColor = palette.textPrimary
@@ -610,10 +618,12 @@ fun WardDetailBottomSheet(
                     Icon(Icons.Outlined.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(
                         text = stringResource(R.string.action_pin),
-                        modifier = Modifier.padding(start = 6.dp),
-                        fontSize = 13.sp,
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -625,6 +635,7 @@ fun WardDetailBottomSheet(
                         .weight(1f)
                         .defaultMinSize(minHeight = 44.dp),
                     shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = palette.surfaceLow,
                         contentColor = palette.textPrimary
@@ -633,10 +644,12 @@ fun WardDetailBottomSheet(
                     Icon(Icons.Outlined.Map, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(
                         text = stringResource(R.string.action_open_maps),
-                        modifier = Modifier.padding(start = 6.dp),
-                        fontSize = 13.sp,
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -687,6 +700,7 @@ private fun InlineMetricPill(
             fontSize = 12.5.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
         )
@@ -717,7 +731,9 @@ private fun LegacySourceRow(mapping: MappingEntry) {
                     color = palette.textPrimary,
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 )
                 StatusPill(
                     text = if (mapping.isRecent2026) {

@@ -222,7 +222,9 @@ class MainActivity : ComponentActivity() {
                                             text = stringResource(R.string.app_name),
                                             fontSize = 20.sp,
                                             fontWeight = FontWeight.Black,
-                                            letterSpacing = (-0.5).sp
+                                            letterSpacing = (-0.5).sp,
+                                            maxLines = 1,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                         )
                                     }
                                 },
@@ -247,7 +249,9 @@ class MainActivity : ComponentActivity() {
                                                 text = stringResource(R.string.status_offline_100),
                                                 color = palette.onMintContainer,
                                                 fontSize = 11.5.sp,
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false
                                             )
                                         }
                                     }
@@ -279,7 +283,10 @@ class MainActivity : ComponentActivity() {
                                                 Text(
                                                     text = stringResource(dest.labelRes),
                                                     fontSize = 11.5.sp,
-                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                    maxLines = 1,
+                                                    softWrap = false,
+                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                                 )
                                             },
                                             colors = NavigationBarItemDefaults.colors(

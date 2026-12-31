@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.connectopen.diachi.R
@@ -51,6 +54,7 @@ import vn.connectopen.diachi.ui.DiaChiUiState
 import vn.connectopen.diachi.ui.components.StatusPill
 import vn.connectopen.diachi.ui.theme.LocalBrandPalette
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PinnedScreen(
     state: DiaChiUiState,
@@ -90,7 +94,14 @@ fun PinnedScreen(
                     modifier = Modifier
                         .widthIn(max = 760.dp)
                         .fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.pinned_search_hint), fontSize = 13.5.sp) },
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.pinned_search_hint),
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     leadingIcon = {
                         Icon(Icons.Outlined.Search, contentDescription = null, tint = palette.accentPrimary)
                     },
@@ -175,9 +186,10 @@ fun PinnedScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
+                            FlowRow(
+                                modifier = Modifier.weight(1f),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 StatusPill(
                                     text = item.label,
@@ -259,7 +271,9 @@ fun PinnedScreen(
                                     text = stringResource(R.string.action_copy),
                                     modifier = Modifier.padding(start = 5.dp),
                                     fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
 
@@ -279,7 +293,9 @@ fun PinnedScreen(
                                 Text(
                                     text = stringResource(R.string.action_open_maps),
                                     modifier = Modifier.padding(start = 5.dp),
-                                    fontSize = 12.5.sp
+                                    fontSize = 12.5.sp,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }

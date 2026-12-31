@@ -133,72 +133,79 @@ fun SettingsScreen(
                         }
 
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
                                     text = stringResource(R.string.brand_color_label),
                                     color = palette.textSecondary,
-                                    fontSize = 13.sp
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold
                                 )
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .defaultMinSize(minHeight = 40.dp)
-                                        .clickable { onDynamicColorChange(false) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (!state.dynamicColorEnabled) palette.accentContainer else palette.surfaceLowest,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (!state.dynamicColorEnabled) palette.accentPrimary else palette.surfaceStroke
-                                    )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically
+                                    Surface(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .defaultMinSize(minHeight = 40.dp)
+                                            .clickable { onDynamicColorChange(false) },
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = if (!state.dynamicColorEnabled) palette.accentContainer else palette.surfaceLowest,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (!state.dynamicColorEnabled) palette.accentPrimary else palette.surfaceStroke
+                                        )
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.Center,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(9.dp)
+                                                    .clip(CircleShape)
+                                                    .background(palette.accentPrimary)
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.brand_palette_name),
+                                                modifier = Modifier.padding(start = 6.dp),
+                                                color = if (!state.dynamicColorEnabled) palette.accentPrimary else palette.textPrimary,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    Surface(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .defaultMinSize(minHeight = 40.dp)
+                                            .clickable { onDynamicColorChange(true) },
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = if (state.dynamicColorEnabled) palette.accentContainer else palette.surfaceLowest,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (state.dynamicColorEnabled) palette.accentPrimary else palette.surfaceStroke
+                                        )
                                     ) {
                                         Box(
-                                            modifier = Modifier
-                                                .size(9.dp)
-                                                .clip(CircleShape)
-                                                .background(palette.accentPrimary)
-                                        )
-                                        Text(
-                                            text = stringResource(R.string.brand_palette_name),
-                                            modifier = Modifier.padding(start = 6.dp),
-                                            color = if (!state.dynamicColorEnabled) palette.accentPrimary else palette.textPrimary,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .defaultMinSize(minHeight = 40.dp)
-                                        .clickable { onDynamicColorChange(true) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (state.dynamicColorEnabled) palette.accentContainer else palette.surfaceLowest,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (state.dynamicColorEnabled) palette.accentPrimary else palette.surfaceStroke
-                                    )
-                                ) {
-                                    Box(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.color_material_you),
-                                            color = if (state.dynamicColorEnabled) palette.accentPrimary else palette.textPrimary,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1
-                                        )
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.color_material_you),
+                                                color = if (state.dynamicColorEnabled) palette.accentPrimary else palette.textPrimary,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
                                     }
                                 }
                             }

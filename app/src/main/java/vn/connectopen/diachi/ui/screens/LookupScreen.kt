@@ -147,7 +147,7 @@ fun LookupScreen(
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -155,7 +155,10 @@ fun LookupScreen(
                                 color = palette.textSecondary,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 0.5.sp
+                                letterSpacing = 0.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
                             )
                             Text(
                                 text = if (state.query.isEmpty()) {
@@ -166,6 +169,8 @@ fun LookupScreen(
                                 color = palette.accentPrimary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier
                                     .clickable {
                                         if (state.query.isEmpty()) {
@@ -272,7 +277,7 @@ fun LookupScreen(
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
@@ -280,13 +285,18 @@ fun LookupScreen(
                                     color = palette.mintAccent,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = 0.5.sp
+                                    letterSpacing = 0.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
                                 )
                                 Text(
                                     text = stringResource(R.string.bento_sample_title) + " ›",
                                     color = palette.accentPrimary,
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                             Text(
@@ -317,38 +327,39 @@ fun LookupScreen(
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.converter_output_label),
-                                        color = palette.mintAccent,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        letterSpacing = 0.5.sp
-                                    )
-                                    heroMatch.scopeBadge?.let { badge ->
-                                        StatusPill(
-                                            text = badge,
-                                            backgroundColor = if (heroMatch.isPartial) palette.badgeSplitBg else palette.badgeKeptBg,
-                                            textColor = if (heroMatch.isPartial) palette.badgeSplitText else palette.badgeKeptText
-                                        )
-                                    }
-                                }
+                                Text(
+                                    text = stringResource(R.string.converter_output_label),
+                                    color = palette.mintAccent,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 0.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
                                 Text(
                                     text = stringResource(R.string.action_details),
                                     color = palette.accentPrimary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     modifier = Modifier
                                         .clickable {
                                             onOpenWardDetail(heroMatch.wardCode, heroMatch.streetContext)
                                         }
                                         .padding(horizontal = 4.dp, vertical = 2.dp)
+                                )
+                            }
+
+                            heroMatch.scopeBadge?.let { badge ->
+                                StatusPill(
+                                    text = badge,
+                                    backgroundColor = if (heroMatch.isPartial) palette.badgeSplitBg else palette.badgeKeptBg,
+                                    textColor = if (heroMatch.isPartial) palette.badgeSplitText else palette.badgeKeptText
                                 )
                             }
 
@@ -413,7 +424,9 @@ fun LookupScreen(
                                         modifier = Modifier.padding(start = 6.dp),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
 
@@ -533,9 +546,10 @@ fun LookupScreen(
                             Text(
                                 text = stringResource(R.string.bento_gps_title),
                                 color = palette.accentPrimary,
-                                fontSize = 13.sp,
+                                fontSize = 12.5.sp,
+                                lineHeight = 16.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
@@ -584,11 +598,12 @@ fun LookupScreen(
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
-                                    text = "${topPin.label} (Ghim)",
+                                    text = topPin.label,
                                     color = palette.mintAccent,
-                                    fontSize = 13.sp,
+                                    fontSize = 12.5.sp,
+                                    lineHeight = 16.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
@@ -1143,6 +1158,7 @@ fun MappingResultCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WardResultCard(
     ward: WardUnit,
@@ -1171,9 +1187,9 @@ fun WardResultCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = ward.name,

@@ -1,11 +1,15 @@
 package vn.connectopen.diachi.data
 
+import android.content.Context
 import org.json.JSONObject
 import vn.connectopen.diachi.BuildConfig
+import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
+import java.util.zip.GZIPInputStream
 import javax.net.ssl.SSLException
 
 data class AppReleaseUpdate(
@@ -32,8 +36,101 @@ object GitHubUpdateChecker {
         "https://api.github.com/repos/yeusaigon/DiaChiConnect-APK/releases/latest"
     const val RELEASES_HTML = "$REPO_URL/releases"
     private const val RELEASES_LATEST_WEB = "$REPO_URL/releases/latest"
+    private const val DATA_MANIFEST_URL =
+        "https://raw.githubusercontent.com/yeusaigon/DiaChiConnect-APK/main/data/data_manifest.json"
     private const val EXPANDED_ASSETS_PREFIX = "$REPO_URL/releases/expanded_assets/"
     private const val TIMEOUT_MS = 10_000
+
+    /**
+     * Checks `data_manifest.json` on GitHub and atomically hot-swaps the SQLite DB if newer.
+     * Strictly disabled on Google Play flavor (`BuildConfig.ENABLE_GITHUB_UPDATES == false`).
+     */
+    fun syncDataOtaIfNeeded(
+        context: Context,
+        dbHelper: AdminDatabaseHelper,
+        currentDbVersion: String
+    ): DataSyncOutcome {
+        if (!BuildConfig.ENABLE_GITHUB_UPDATES) {
+            return DataSyncOutcome.UpToDate(currentDbVersion)
+        }
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(DATA_MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                useCaches = false
+                setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("User-Agent", "DiaChiConnect/${BuildConfig.VERSION_NAME} (Android)")
+            }
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                return DataSyncOutcome.Error("GitHub HTTP $code")
+            }
+            val manifestBody = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val manifest = parseDataManifestJson(manifestBody, currentDbVersion)
+                ?: return DataSyncOutcome.UpToDate(currentDbVersion)
+
+            val tempDb = File(context.cacheDir, "diachi_ota_tmp.db")
+            downloadDatabasePayload(manifest.dbDownloadUrl, tempDb)
+            val newMeta = dbHelper.installVerifiedOtaDatabase(
+                tempDbFile = tempDb,
+                expectedSha256 = manifest.sha256,
+                expectedVersion = manifest.dbVersion
+            )
+            DataSyncOutcome.Updated(newMeta = newMeta, notes = manifest.notes)
+        } catch (e: Exception) {
+            DataSyncOutcome.Error(e.message ?: describeNetworkError(e))
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private fun downloadDatabasePayload(urlStr: String, targetFile: File) {
+        var conn: HttpURLConnection? = null
+        try {
+            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                instanceFollowRedirects = true
+                connectTimeout = 15_000
+                readTimeout = 30_000
+                setRequestProperty("User-Agent", "DiaChiConnect/${BuildConfig.VERSION_NAME} (Android)")
+            }
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                throw IllegalStateException("HTTP $code")
+            }
+            val isGzip = urlStr.endsWith(".gz", ignoreCase = true)
+            val rawStream = if (isGzip) GZIPInputStream(conn.inputStream) else conn.inputStream
+            rawStream.use { input ->
+                FileOutputStream(targetFile).use { output ->
+                    input.copyTo(output, bufferSize = 32_768)
+                }
+            }
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    fun parseDataManifestJson(jsonText: String, currentDbVersion: String): DataManifestInfo? {
+        return try {
+            val root = JSONObject(jsonText)
+            val latestVer = root.optString("db_version").trim()
+            val url = root.optString("db_url").trim()
+            if (latestVer.isEmpty() || url.isEmpty()) return null
+            if (latestVer <= currentDbVersion.trim()) return null
+            DataManifestInfo(
+                dbVersion = latestVer,
+                lawDate = root.optString("law_date", "20/09/2026"),
+                dbDownloadUrl = url,
+                sha256 = root.optString("sha256", ""),
+                sizeBytes = root.optLong("size_bytes", 0L),
+                notes = root.optString("notes", "")
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun checkLatestOutcome(currentVersion: String): UpdateCheckOutcome {
         if (!BuildConfig.ENABLE_GITHUB_UPDATES) {

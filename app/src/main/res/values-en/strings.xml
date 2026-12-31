@@ -6,9 +6,32 @@
 
     <!-- Bottom / Rail Navigation -->
     <string name="nav_lookup">Convert</string>
-    <string name="nav_catalog">Directory</string>
+    <string name="nav_catalog">Provinces</string>
     <string name="nav_pinned">Pinned</string>
     <string name="nav_settings">Settings</string>
+
+    <!-- Sub-modes & Batch Converter -->
+    <string name="submode_single">Single</string>
+    <string name="submode_batch">Batch</string>
+    <string name="submode_split">Divided</string>
+    <string name="batch_input_hint">Paste multi-line chat messages or address lists (one address per line)…</string>
+    <string name="batch_lines_count">%1$d lines</string>
+    <string name="batch_load_sample">Try sample list</string>
+    <string name="batch_result_summary">Normalized results (%1$d/%2$d matched)</string>
+    <string name="batch_copy_all">Copy all (%1$d addresses)</string>
+    <string name="batch_unmatched">Not matched — check spelling or street line</string>
+    <string name="split_showcase_title">Divided / Split legacy wards (%1$d)</string>
+    <string name="split_showcase_subtitle">Legacy units split across multiple new wards — verify via offline GPS or street range.</string>
+    <string name="split_gps_cta">Scan Offline GPS for exact match</string>
+
+    <!-- Contextual Copy Templates & QR Card -->
+    <string name="template_standard">Standard</string>
+    <string name="template_vneid">Form / VNeID</string>
+    <string name="template_ship">Shipping</string>
+    <string name="template_qr_card">QR Card</string>
+    <string name="qr_card_title">Address Card (Offline QR)</string>
+    <string name="qr_share_image">Share Card Image</string>
+    <string name="qr_copy_text">Copy Card Text</string>
 
     <!-- Lookup Screen (Wise-Style Split Converter Bento) -->
     <string name="status_offline_100">Offline 100%</string>
@@ -105,6 +128,9 @@
     <!-- Catalog Screen -->
     <string name="catalog_mode_new">34 New</string>
     <string name="catalog_mode_legacy">63 Legacy</string>
+    <string name="catalog_mode_guide">Paperwork</string>
+    <string name="guide_header_title">ID &amp; Document Checklist After Mergers</string>
+    <string name="guide_header_subtitle">Offline transition guidance · Effective %1$s</string>
     <string name="catalog_filter_all">All (%1$d)</string>
     <string name="catalog_filter_merged">Merged (%1$d)</string>
     <string name="catalog_filter_kept">Unmerged (%1$d)</string>
@@ -129,7 +155,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark (OLED)</string>
     <string name="brand_color_label">Accent</string>
-    <string name="brand_palette_name">Cobalt Mint</string>
+    <string name="brand_palette_name">Aqua Youth</string>
     <string name="color_material_you">Material You</string>
     <string name="settings_copy_format">Default Copy Format</string>
     <string name="copy_format_full">Full (Phường X, Thành phố Y)</string>
@@ -145,8 +171,16 @@
     <string name="disclaimer_non_gov_body">Địa Chỉ Mới (New Address VN) is an independent community utility and is NOT affiliated with or endorsed by any government agency. Data is provided for reference lookup; please verify against official public decrees and the National Population Database for formal legal filings.</string>
     <string name="privacy_summary_title">Privacy &amp; Data Safety</string>
     <string name="privacy_summary_body" formatted="false">• Zero ads, zero analytics trackers, zero personal data collection.\n• Pinned addresses and search history remain 100% locally on your device.\n• Location permission (GPS) is optional, requested only when tapped, and matched strictly offline against bundled ward polygons.</string>
-    <string name="open_data_sources_title">Open Data Attribution</string>
-    <string name="open_data_sources_body">• 34 provinces, 3,321 wards &amp; 11,036 old-new mappings compiled from public resolutions (Res. 202/2025/QH15, UBTVQH15/16 &amp; Res. 39/2026/QH16) via Dia Chi Viet open data (CC BY 4.0).\n• Geographic boundaries, postal codes &amp; pre-07/2025 mergers cross-referenced with thanglequoc/vietnamese-provinces-database v5.2.0 (MIT) &amp; quangtam/vietnam-address-database (MIT).</string>
+    <string name="open_data_sources_title">Official Sources, GitHub Cross-Check &amp; Licenses</string>
+    <string name="open_data_sources_body">• Authoritative resolutions: Res. 202/2025/QH15, UBTVQH15/16 &amp; Res. 39/2026/QH16 via Vietnam Government Portal, General Statistics Office (gso.gov.vn) &amp; Vietnam Post.\n• Open GitHub cross-check datasets: Dia Chi Viet (CC BY 4.0), thanglequoc/vietnamese-provinces-database v5.2.0 (MIT), quangtam/vietnam-address-database (MIT), undertheseanlp/address &amp; zuydd/vn-geo.\n• Province emblem illustrations: 100% original CC0 Public Domain artwork bundled offline.</string>
+    <string name="data_sync_title">Administrative Dataset Sync (Data OTA)</string>
+    <string name="data_sync_action">Check Dataset Update (GitHub)</string>
+    <string name="data_sync_running">Syncing…</string>
+    <string name="data_ota_up_to_date">Administrative dataset is up to date (%1$s).</string>
+    <string name="data_ota_updated">Verified and updated dataset to %1$s (SHA-256 OK).</string>
+    <string name="data_ota_failed">Could not sync dataset (%1$s).</string>
+    <string name="data_sync_play_note">Google Play flavor maintains zero network permissions; dataset updates ship cleanly through Play Store builds.</string>
+    <string name="report_issue_button">Report data issue → GitHub</string>
     <string name="view_online_privacy">AppsViet Privacy Policy</string>
     <string name="view_online_disclaimer">Disclaimer</string>
     <string name="privacy_url">https://appsviet.com/chinh-sach-bao-mat/</string>

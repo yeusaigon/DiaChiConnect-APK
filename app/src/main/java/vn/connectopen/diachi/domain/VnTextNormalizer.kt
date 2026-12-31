@@ -1,12 +1,13 @@
 package vn.connectopen.diachi.domain
 
+import vn.connectopen.diachi.data.ContextCopyTemplate
 import vn.connectopen.diachi.data.CopyFormatMode
 import java.text.Normalizer
 import java.util.Locale
 
 /**
  * Pure Kotlin Vietnamese address normalization, abbreviation expansion,
- * and formatting helpers (100% unit-testable with zero Android dependencies).
+ * batch line splitting, and contextual copy formatting (100% unit-testable).
  */
 object VnTextNormalizer {
 
@@ -18,6 +19,7 @@ object VnTextNormalizer {
     )
     private val DISPLAY_WARD_PREFIX_REGEX = Regex("^(Phường|Xã|Thị trấn|Đặc khu)\\s+")
     private val DISPLAY_PROV_PREFIX_REGEX = Regex("^(Thành phố|Tỉnh)\\s+")
+    private val BATCH_BULLET_PREFIX_REGEX = Regex("^(\\d+[.)]|[-•*+])\\s*")
 
     private val PROVINCE_ALIASES = mapOf(
         "hcm" to "ho chi minh",
@@ -41,7 +43,11 @@ object VnTextNormalizer {
         "dac nong" to "dak nong",
         "daknong" to "dak nong",
         "binh duong" to "binh duong",
-        "dong nai" to "dong nai"
+        "dong nai" to "dong nai",
+        "phu quoc" to "phu quoc",
+        "nha trang" to "nha trang",
+        "da lat" to "da lat",
+        "dalat" to "da lat"
     )
 
     fun normalize(raw: String?): String {
@@ -76,13 +82,16 @@ object VnTextNormalizer {
         val alias = PROVINCE_ALIASES[norm]
         if (alias != null) return alias
 
-        // Replace trailing or standalone province abbreviations inside mixed text
+        // Replace trailing or standalone abbreviations inside mixed text
         return norm
             .replace(Regex("\\btphcm\\b"), "ho chi minh")
             .replace(Regex("\\btp hcm\\b"), "ho chi minh")
             .replace(Regex("\\bhcm\\b"), "ho chi minh")
             .replace(Regex("\\bbrvt\\b"), "ba ria vung tau")
+            .replace(Regex("\\btth\\b"), "thua thien hue")
             .replace(Regex("\\bsai gon\\b"), "ho chi minh")
+            .replace(Regex("\\bdalat\\b"), "da lat")
+            .replace(Regex("\\bdaklak\\b"), "dak lak")
     }
 
     fun stripNormalizedAdminPrefix(norm: String): String =
@@ -113,8 +122,55 @@ object VnTextNormalizer {
         return if (cleanStreet.isNotEmpty()) "$cleanStreet, $core" else core
     }
 
+    /**
+     * Produces structured copy output tailored to everyday contexts (Standard, VNeID/Form, Ship Compare).
+     */
+    fun formatContextualCopy(
+        streetPrefix: String,
+        wardName: String,
+        provinceName: String,
+        postalCode: String,
+        oldHint: String,
+        template: ContextCopyTemplate,
+        baseMode: CopyFormatMode
+    ): String {
+        val standard = formatWardAddress(streetPrefix, wardName, provinceName, postalCode, baseMode)
+        return when (template) {
+            ContextCopyTemplate.STANDARD -> standard
+            ContextCopyTemplate.FORM_VNEID -> buildString {
+                if (streetPrefix.isNotBlank()) {
+                    append("Địa chỉ chi tiết: ").append(streetPrefix.trim().trimEnd(',')).append('\n')
+                }
+                append("Tỉnh/Thành phố: ").append(provinceName).append('\n')
+                append("Phường/Xã/Đặc khu: ").append(wardName)
+                if (postalCode.isNotBlank()) {
+                    append("\nMã bưu chính: ").append(postalCode)
+                }
+            }
+            ContextCopyTemplate.SHIP_COMPARE -> buildString {
+                append(standard)
+                if (oldHint.isNotBlank()) {
+                    append(" (trước sáp nhập: ").append(oldHint.trim()).append(")")
+                }
+                if (postalCode.isNotBlank() && !standard.contains(postalCode)) {
+                    append(" · Mã BC: ").append(postalCode)
+                }
+            }
+        }
+    }
+
     fun splitAddressSegments(rawInput: String): List<String> =
         rawInput.split(',', ';', '\n')
             .map { it.trim() }
             .filter { it.isNotEmpty() }
+
+    /**
+     * Splits pasted chat messages or Excel/text lists into clean address lines for batch conversion.
+     */
+    fun extractBatchLines(rawInput: String, maxLines: Int = 25): List<String> =
+        rawInput.lineSequence()
+            .map { BATCH_BULLET_PREFIX_REGEX.replace(it.trim(), "").trim() }
+            .filter { it.length >= 2 }
+            .take(maxLines)
+            .toList()
 }

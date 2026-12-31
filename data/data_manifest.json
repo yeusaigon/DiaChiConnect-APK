@@ -1,0 +1,8 @@
+{
+  "db_version": "2026.09.20-v2",
+  "law_date": "20/09/2026",
+  "db_url": "https://github.com/yeusaigon/DiaChiConnect-APK/releases/download/v1.2.0/diachi_vn.db",
+  "sha256": "5d1d3d2b98a4f10145f95d6e71f533f24d02051f88fd008253c7ad0d37ec6f6b",
+  "size_bytes": 7786496,
+  "notes": "34 tỉnh, 3.321 xã/phường, 11.036 đối chiếu cũ ↔ mới (NQ 202/2025/QH15 & NQ 39/2026/QH16)"
+}

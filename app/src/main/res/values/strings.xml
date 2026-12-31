@@ -6,9 +6,32 @@
 
     <!-- Bottom / Rail Navigation -->
     <string name="nav_lookup">Quy đổi</string>
-    <string name="nav_catalog">Tỉnh thành</string>
-    <string name="nav_pinned">Đã ghim</string>
+    <string name="nav_catalog">Tỉnh</string>
+    <string name="nav_pinned">Ghim</string>
     <string name="nav_settings">Cài đặt</string>
+
+    <!-- Sub-modes & Batch Converter -->
+    <string name="submode_single">1 Địa chỉ</string>
+    <string name="submode_batch">Hàng loạt</string>
+    <string name="submode_split">Xã tách</string>
+    <string name="batch_input_hint">Dán đoạn chat hoặc danh sách nhiều dòng địa chỉ cần đổi (mỗi dòng 1 địa chỉ)…</string>
+    <string name="batch_lines_count">%1$d dòng</string>
+    <string name="batch_load_sample">Nạp mẫu thử</string>
+    <string name="batch_result_summary">Kết quả chuẩn hóa (%1$d/%2$d dòng)</string>
+    <string name="batch_copy_all">Sao chép toàn bộ (%1$d địa chỉ)</string>
+    <string name="batch_unmatched">Chưa nhận diện — bấm sửa dòng này hoặc kiểm tra chính tả</string>
+    <string name="split_showcase_title">Danh mục xã/phường chia tách (%1$d mục)</string>
+    <string name="split_showcase_subtitle">Các đơn vị cũ được tách sang nhiều phường/xã mới — nên kiểm tra GPS hoặc ranh giới để chọn chính xác.</string>
+    <string name="split_gps_cta">Định vị GPS để chọn đúng 100%</string>
+
+    <!-- Contextual Copy Templates & QR Card -->
+    <string name="template_standard">Chuẩn</string>
+    <string name="template_vneid">Form VNeID</string>
+    <string name="template_ship">Gửi Ship</string>
+    <string name="template_qr_card">Thẻ QR</string>
+    <string name="qr_card_title">Thẻ Địa Chỉ Mới</string>
+    <string name="qr_share_image">Gửi thẻ ảnh (Zalo)</string>
+    <string name="qr_copy_text">Chép nội dung thẻ</string>
 
     <!-- Lookup Screen (Wise-Style Split Converter Bento) -->
     <string name="status_offline_100">Offline 100%</string>
@@ -103,8 +126,11 @@
     <string name="pin_saved_snackbar">Đã ghim "%1$s" vào Sổ nhớ</string>
 
     <!-- Catalog Screen -->
-    <string name="catalog_mode_new">34 Tỉnh mới</string>
+    <string name="catalog_mode_new">34 Tỉnh</string>
     <string name="catalog_mode_legacy">63 Tỉnh cũ</string>
+    <string name="catalog_mode_guide">Giấy tờ</string>
+    <string name="guide_header_title">Việc cần làm với giấy tờ sau sáp nhập</string>
+    <string name="guide_header_subtitle">Thông tin chuyển tiếp tham khảo (offline) · Mốc hiệu lực %1$s</string>
     <string name="catalog_filter_all">Tất cả (%1$d)</string>
     <string name="catalog_filter_merged">Hợp nhất (%1$d)</string>
     <string name="catalog_filter_kept">Giữ nguyên (%1$d)</string>
@@ -129,7 +155,7 @@
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối (OLED)</string>
     <string name="brand_color_label">Bảng màu</string>
-    <string name="brand_palette_name">Cobalt Mint</string>
+    <string name="brand_palette_name">Công Dân Trẻ</string>
     <string name="color_material_you">Material You</string>
     <string name="settings_copy_format">Định dạng sao chép mặc định</string>
     <string name="copy_format_full">Đầy đủ (Phường X, Thành phố Y)</string>
@@ -145,8 +171,16 @@
     <string name="disclaimer_non_gov_body">Địa Chỉ Mới là ứng dụng tiện ích cộng đồng độc lập, KHÔNG thuộc và KHÔNG đại diện cho bất kỳ cơ quan Chính phủ hay đơn vị hành chính nào. Dữ liệu chỉ phục vụ tra cứu tham khảo; khi làm thủ tục pháp lý quan trọng vui lòng đối chiếu với văn bản chính thức và Cơ sở dữ liệu quốc gia về Dân cư.</string>
     <string name="privacy_summary_title">Quyền riêng tư &amp; An toàn dữ liệu</string>
     <string name="privacy_summary_body" formatted="false">• Không quảng cáo, không theo dõi hành vi, không thu thập dữ liệu cá nhân.\n• Sổ địa chỉ đã ghim và lịch sử tìm kiếm lưu 100% cục bộ trên thiết bị.\n• Quyền Vị trí (GPS) chỉ xin khi bạn chủ động bấm kiểm tra vị trí đang đứng và xử lý hoàn toàn offline bằng dữ liệu ranh giới tích hợp sẵn.</string>
-    <string name="open_data_sources_title">Nguồn dữ liệu mở &amp; Ghi công</string>
-    <string name="open_data_sources_body">• Danh mục 34 tỉnh, 3.321 xã/phường &amp; bảng đối chiếu 11.036 đơn vị cũ-mới tổng hợp theo Nghị quyết 202/2025/QH15, các Nghị quyết UBTVQH15/16 và Nghị quyết 39/2026/QH16 từ dữ liệu mở Địa Chỉ Việt (CC BY 4.0).\n• Ranh giới địa lý, mã bưu chính và dữ liệu sáp nhập trước 7/2025 đối chiếu từ thanglequoc/vietnamese-provinces-database v5.2.0 (MIT) &amp; quangtam/vietnam-address-database (MIT).</string>
+    <string name="open_data_sources_title">Nguồn tham khảo, Đối chiếu &amp; Bản quyền</string>
+    <string name="open_data_sources_body">• Nguồn pháp lý chính thống: Nghị quyết 202/2025/QH15, các Nghị quyết UBTVQH15/16 (NQ 1685/NQ-UBTVQH15…) và Nghị quyết 39/2026/QH16 từ Cổng TTĐT Chính phủ (chinhphu.vn), Tổng cục Thống kê (gso.gov.vn) &amp; Bưu điện Việt Nam (mabuuchinh.vn).\n• Nguồn đối chiếu dữ liệu mở trên GitHub: Địa Chỉ Việt (CC BY 4.0), thanglequoc/vietnamese-provinces-database v5.2.0 (MIT), quangtam/vietnam-address-database (MIT), undertheseanlp/address &amp; zuydd/vn-geo.\n• Bản quyền hình ảnh 34 tỉnh: toàn bộ minh họa địa danh phát hành tự do theo chuẩn CC0 Public Domain, chạy 100% offline.</string>
+    <string name="data_sync_title">Đồng bộ dữ liệu hành chính mới (Data OTA)</string>
+    <string name="data_sync_action">Kiểm tra gói dữ liệu mới (GitHub)</string>
+    <string name="data_sync_running">Đang đồng bộ…</string>
+    <string name="data_ota_up_to_date">Dữ liệu hành chính đang mới nhất (%1$s).</string>
+    <string name="data_ota_updated">Đã cập nhật an toàn sang gói dữ liệu %1$s (SHA-256 hợp lệ).</string>
+    <string name="data_ota_failed">Chưa đồng bộ được dữ liệu (%1$s).</string>
+    <string name="data_sync_play_note">Bản Google Play giữ cam kết 0 quyền Internet; mọi cập nhật dữ liệu mới được đồng bộ qua GitHub Actions và phát hành sạch cùng bản Play.</string>
+    <string name="report_issue_button">Báo sai sót địa danh → GitHub</string>
     <string name="view_online_privacy">Chính sách bảo mật AppsViet</string>
     <string name="view_online_disclaimer">Miễn trừ trách nhiệm</string>
     <string name="privacy_url">https://appsviet.com/chinh-sach-bao-mat/</string>

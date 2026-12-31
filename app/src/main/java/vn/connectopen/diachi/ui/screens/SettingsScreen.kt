@@ -26,10 +26,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.BrightnessAuto
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -51,6 +54,7 @@ import vn.connectopen.diachi.data.CopyFormatMode
 import vn.connectopen.diachi.data.ThemeMode
 import vn.connectopen.diachi.ui.DiaChiUiState
 import vn.connectopen.diachi.ui.components.ConnectAuthorCard
+import vn.connectopen.diachi.ui.components.StatusPill
 import vn.connectopen.diachi.ui.theme.LocalBrandPalette
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -61,6 +65,7 @@ fun SettingsScreen(
     onDynamicColorChange: (Boolean) -> Unit,
     onCopyFormatChange: (CopyFormatMode) -> Unit,
     onOpenUrl: (String) -> Unit,
+    onSyncDataOta: () -> Unit,
     onCheckUpdates: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -243,34 +248,84 @@ fun SettingsScreen(
                     }
                 }
 
-                // Card 3: Offline Database Info
-                SettingsCard(title = stringResource(R.string.settings_database_info)) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Storage,
-                            contentDescription = null,
-                            tint = palette.accentPrimary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                text = stringResource(
-                                    R.string.db_stats_summary,
-                                    state.dbMeta.provinceCount,
-                                    state.dbMeta.wardCount,
-                                    state.dbMeta.mappingCount
-                                ),
-                                color = palette.textPrimary,
-                                fontSize = 13.5.sp,
-                                fontWeight = FontWeight.SemiBold
+                // Card 3: Offline Database Info & Data OTA Sync
+                SettingsCard(title = stringResource(R.string.data_sync_title)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Storage,
+                                contentDescription = null,
+                                tint = palette.cyanPrimary,
+                                modifier = Modifier.size(20.dp)
                             )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    StatusPill(
+                                        text = "DB ${state.dbMeta.dbVersion}",
+                                        backgroundColor = palette.cyanContainer,
+                                        textColor = palette.onCyanContainer
+                                    )
+                                    StatusPill(
+                                        text = "SHA-256",
+                                        backgroundColor = palette.badgeKeptBg,
+                                        textColor = palette.badgeKeptText
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(
+                                        R.string.db_stats_summary,
+                                        state.dbMeta.provinceCount,
+                                        state.dbMeta.wardCount,
+                                        state.dbMeta.mappingCount
+                                    ),
+                                    color = palette.textPrimary,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = stringResource(R.string.db_law_date, state.dbMeta.lawDate),
+                                    color = palette.textSecondary,
+                                    fontSize = 12.5.sp
+                                )
+                            }
+                        }
+
+                        if (BuildConfig.ENABLE_GITHUB_UPDATES) {
+                            FilledTonalButton(
+                                onClick = onSyncDataOta,
+                                enabled = !state.isSyncingData,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 44.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Outlined.Sync, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Text(
+                                    text = if (state.isSyncingData) {
+                                        stringResource(R.string.data_sync_running)
+                                    } else {
+                                        stringResource(R.string.data_sync_action)
+                                    },
+                                    modifier = Modifier.padding(start = 6.dp),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        } else {
                             Text(
-                                text = stringResource(R.string.db_law_date, state.dbMeta.lawDate),
+                                text = stringResource(R.string.data_sync_play_note),
                                 color = palette.textSecondary,
-                                fontSize = 12.5.sp
+                                fontSize = 12.sp,
+                                lineHeight = 17.5.sp
                             )
                         }
                     }
@@ -371,6 +426,18 @@ fun SettingsScreen(
                                     contentDescription = null,
                                     modifier = Modifier.padding(start = 5.dp).size(14.dp)
                                 )
+                            }
+                            OutlinedButton(
+                                onClick = { onOpenUrl("https://github.com/yeusaigon/DiaChiConnect-APK/issues/new?title=%5BSai+s%C3%B3t+d%E1%BB%AF+li%E1%BB%87u%5D") },
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Flag,
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(end = 5.dp).size(14.dp)
+                                )
+                                Text(stringResource(R.string.report_issue_button), fontSize = 12.5.sp)
                             }
                         }
                     }

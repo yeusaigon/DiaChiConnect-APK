@@ -17,7 +17,10 @@ import vn.connectopen.diachi.BuildConfig
 import vn.connectopen.diachi.R
 import vn.connectopen.diachi.data.AdminDatabaseHelper
 import vn.connectopen.diachi.data.AppReleaseUpdate
+import vn.connectopen.diachi.data.BatchConversionItem
+import vn.connectopen.diachi.data.ContextCopyTemplate
 import vn.connectopen.diachi.data.CopyFormatMode
+import vn.connectopen.diachi.data.DataSyncOutcome
 import vn.connectopen.diachi.data.DatabaseMeta
 import vn.connectopen.diachi.data.GitHubUpdateChecker
 import vn.connectopen.diachi.data.GpsLookupResult
@@ -30,6 +33,7 @@ import vn.connectopen.diachi.data.ParsedAddressResult
 import vn.connectopen.diachi.data.PinnedAddress
 import vn.connectopen.diachi.data.PreferencesStore
 import vn.connectopen.diachi.data.ProvinceUnit
+import vn.connectopen.diachi.data.QrAddressPayload
 import vn.connectopen.diachi.data.SearchFilterMode
 import vn.connectopen.diachi.data.ThemeMode
 import vn.connectopen.diachi.data.UpdateCheckOutcome
@@ -39,7 +43,9 @@ import java.util.UUID
 
 enum class MainTab { LOOKUP, CATALOG, PINNED, SETTINGS }
 
-enum class CatalogMode { NEW_34, LEGACY_63 }
+enum class LookupSubMode { SINGLE, BATCH, SPLIT }
+
+enum class CatalogMode { NEW_34, LEGACY_63, PAPERWORK_GUIDE }
 
 enum class NewProvinceFilter { ALL, MERGED, KEPT, CITIES }
 
@@ -65,13 +71,18 @@ data class DiaChiUiState(
     val dbMeta: DatabaseMeta = DatabaseMeta("2026.09.20-v1", "20/09/2026", 34, 3321, 10613),
 
     // Lookup tab
+    val lookupSubMode: LookupSubMode = LookupSubMode.SINGLE,
     val query: String = "",
     val filterMode: SearchFilterMode = SearchFilterMode.ALL,
     val isSearching: Boolean = false,
     val parsedAddress: ParsedAddressResult? = null,
     val matchedWards: List<WardUnit> = emptyList(),
     val matchedMappings: List<MappingEntry> = emptyList(),
+    val splitShowcaseMappings: List<MappingEntry> = emptyList(),
     val recentQueries: List<String> = emptyList(),
+    val batchInput: String = "",
+    val isConvertingBatch: Boolean = false,
+    val batchResults: List<BatchConversionItem> = emptyList(),
 
     // Offline GPS
     val isLocatingGps: Boolean = false,
@@ -98,9 +109,11 @@ data class DiaChiUiState(
     // Modals & sheets
     val wardDetail: WardDetailState? = null,
     val pinDraft: PinDraft? = null,
+    val qrCardPayload: QrAddressPayload? = null,
 
-    // GitHub update checker (disabled in play flavor)
+    // GitHub app & data OTA update checker (disabled in play flavor)
     val isCheckingUpdate: Boolean = false,
+    val isSyncingData: Boolean = false,
     val latestFoundTag: String? = null,
     val availableUpdate: AppReleaseUpdate? = null,
     val updateStatusMessage: String? = null
@@ -136,14 +149,71 @@ class DiaChiViewModel(application: Application) : AndroidViewModel(application) 
             val meta = dbHelper.getMeta()
             val newProvs = dbHelper.getAllProvinces()
             val legProvs = dbHelper.getLegacyProvinces()
+            val initialSplits = dbHelper.getSplitMappings(limit = 40)
             _uiState.update {
                 it.copy(
                     dbReady = true,
                     dbMeta = meta,
                     newProvinces = newProvs,
-                    legacyProvinces = legProvs
+                    legacyProvinces = legProvs,
+                    splitShowcaseMappings = initialSplits
                 )
             }
+        }
+    }
+
+    fun selectLookupSubMode(mode: LookupSubMode) {
+        _uiState.update { it.copy(lookupSubMode = mode) }
+        if (mode == LookupSubMode.SPLIT) {
+            refreshSplitMappings(_uiState.value.query)
+        } else if (mode == LookupSubMode.BATCH && _uiState.value.batchInput.isNotBlank() && _uiState.value.batchResults.isEmpty()) {
+            runBatchConvert()
+        }
+    }
+
+    private fun refreshSplitMappings(rawQuery: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val splits = dbHelper.getSplitMappings(rawQuery = rawQuery, limit = 50)
+            _uiState.update { it.copy(splitShowcaseMappings = splits) }
+        }
+    }
+
+    fun updateBatchInput(text: String) {
+        _uiState.update { it.copy(batchInput = text) }
+        if (text.trim().length >= 2) {
+            runBatchConvert()
+        } else {
+            _uiState.update { it.copy(batchResults = emptyList(), isConvertingBatch = false) }
+        }
+    }
+
+    fun runBatchConvert() {
+        val raw = _uiState.value.batchInput
+        if (raw.trim().length < 2) {
+            _uiState.update { it.copy(batchResults = emptyList(), isConvertingBatch = false) }
+            return
+        }
+        val mode = _uiState.value.copyFormatMode
+        viewModelScope.launch {
+            _uiState.update { it.copy(isConvertingBatch = true) }
+            val converted = withContext(Dispatchers.IO) {
+                dbHelper.convertBatchAddresses(raw, mode)
+            }
+            _uiState.update { it.copy(isConvertingBatch = false, batchResults = converted) }
+        }
+    }
+
+    fun handleIncomingSharedText(sharedRaw: String) {
+        val clean = sharedRaw.trim()
+        if (clean.isEmpty()) return
+        val lines = VnTextNormalizer.extractBatchLines(clean)
+        _uiState.update { it.copy(currentTab = MainTab.LOOKUP) }
+        if (lines.size >= 2) {
+            _uiState.update { it.copy(lookupSubMode = LookupSubMode.BATCH, batchInput = clean) }
+            runBatchConvert()
+        } else {
+            _uiState.update { it.copy(lookupSubMode = LookupSubMode.SINGLE) }
+            updateQuery(clean, recordHistory = true)
         }
     }
 
@@ -169,6 +239,9 @@ class DiaChiViewModel(application: Application) : AndroidViewModel(application) 
 
     fun updateQuery(newQuery: String, recordHistory: Boolean = false) {
         _uiState.update { it.copy(query = newQuery, gpsNoticeRes = null) }
+        if (_uiState.value.lookupSubMode == LookupSubMode.SPLIT) {
+            refreshSplitMappings(newQuery)
+        }
         searchJob?.cancel()
         if (newQuery.trim().length < 2) {
             _uiState.update {
@@ -336,6 +409,14 @@ class DiaChiViewModel(application: Application) : AndroidViewModel(application) 
 
     fun dismissPinDialog() {
         _uiState.update { it.copy(pinDraft = null) }
+    }
+
+    fun openQrCard(payload: QrAddressPayload) {
+        _uiState.update { it.copy(qrCardPayload = payload) }
+    }
+
+    fun dismissQrCard() {
+        _uiState.update { it.copy(qrCardPayload = null) }
     }
 
     fun savePinnedAddress(label: String, streetNote: String) {
@@ -535,6 +616,55 @@ class DiaChiViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(updateStatusMessage = null) }
     }
 
+    fun syncDatabaseOta() {
+        if (!BuildConfig.ENABLE_GITHUB_UPDATES || _uiState.value.isSyncingData) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSyncingData = true, updateStatusMessage = null) }
+            val currentDbVer = _uiState.value.dbMeta.dbVersion
+            val outcome = withContext(Dispatchers.IO) {
+                GitHubUpdateChecker.syncDataOtaIfNeeded(
+                    context = getApplication(),
+                    dbHelper = dbHelper,
+                    currentDbVersion = currentDbVer
+                )
+            }
+            val app = getApplication<Application>()
+            when (outcome) {
+                is DataSyncOutcome.UpToDate -> {
+                    _uiState.update {
+                        it.copy(
+                            isSyncingData = false,
+                            updateStatusMessage = app.getString(R.string.data_ota_up_to_date, outcome.currentDbVersion)
+                        )
+                    }
+                }
+                is DataSyncOutcome.Updated -> {
+                    val refreshedProvs = withContext(Dispatchers.IO) { dbHelper.getAllProvinces() }
+                    val refreshedLeg = withContext(Dispatchers.IO) { dbHelper.getLegacyProvinces() }
+                    val refreshedSplits = withContext(Dispatchers.IO) { dbHelper.getSplitMappings(limit = 40) }
+                    _uiState.update {
+                        it.copy(
+                            isSyncingData = false,
+                            dbMeta = outcome.newMeta,
+                            newProvinces = refreshedProvs,
+                            legacyProvinces = refreshedLeg,
+                            splitShowcaseMappings = refreshedSplits,
+                            updateStatusMessage = app.getString(R.string.data_ota_updated, outcome.newMeta.dbVersion)
+                        )
+                    }
+                }
+                is DataSyncOutcome.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isSyncingData = false,
+                            updateStatusMessage = app.getString(R.string.data_ota_failed, outcome.reason)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun formatAddressForCopy(
         streetPrefix: String,
         wardName: String,
@@ -546,5 +676,22 @@ class DiaChiViewModel(application: Application) : AndroidViewModel(application) 
         provinceName = provinceName,
         postalCode = postalCode,
         mode = _uiState.value.copyFormatMode
+    )
+
+    fun formatContextCopy(
+        streetPrefix: String,
+        wardName: String,
+        provinceName: String,
+        postalCode: String,
+        oldHint: String,
+        template: ContextCopyTemplate
+    ): String = VnTextNormalizer.formatContextualCopy(
+        streetPrefix = streetPrefix,
+        wardName = wardName,
+        provinceName = provinceName,
+        postalCode = postalCode,
+        oldHint = oldHint,
+        template = template,
+        baseMode = _uiState.value.copyFormatMode
     )
 }

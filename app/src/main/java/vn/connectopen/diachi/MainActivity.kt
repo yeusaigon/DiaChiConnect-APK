@@ -6,20 +6,25 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,9 +44,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -72,6 +74,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -81,6 +84,7 @@ import vn.connectopen.diachi.ui.DiaChiViewModel
 import vn.connectopen.diachi.ui.MainTab
 import vn.connectopen.diachi.ui.components.DiaChiLogoImage
 import vn.connectopen.diachi.ui.components.PinAddressDialog
+import vn.connectopen.diachi.ui.components.QrAddressCardDialog
 import vn.connectopen.diachi.ui.components.UpdateAvailableDialog
 import vn.connectopen.diachi.ui.components.WardDetailBottomSheet
 import vn.connectopen.diachi.ui.screens.CatalogScreen
@@ -94,11 +98,28 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: DiaChiViewModel by viewModels()
 
+    private fun extractAndHandleShare(incoming: Intent?) {
+        if (incoming?.action == Intent.ACTION_SEND && incoming.type == "text/plain") {
+            val sharedText = incoming.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+            if (sharedText.isNotBlank()) {
+                viewModel.handleIncomingSharedText(sharedText)
+            }
+            incoming.action = null
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractAndHandleShare(intent)
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        extractAndHandleShare(intent)
 
         setContent {
             val state by viewModel.uiState.collectAsState()
@@ -184,6 +205,21 @@ class MainActivity : ComponentActivity() {
                 dynamicColorEnabled = state.dynamicColorEnabled
             ) {
                 val palette = LocalBrandPalette.current
+                LaunchedEffect(palette.isDark) {
+                    val transparent = android.graphics.Color.TRANSPARENT
+                    enableEdgeToEdge(
+                        statusBarStyle = if (palette.isDark) {
+                            SystemBarStyle.dark(transparent)
+                        } else {
+                            SystemBarStyle.light(transparent, transparent)
+                        },
+                        navigationBarStyle = if (palette.isDark) {
+                            SystemBarStyle.dark(transparent)
+                        } else {
+                            SystemBarStyle.light(transparent, transparent)
+                        }
+                    )
+                }
                 val config = LocalConfiguration.current
                 val useRail = config.screenWidthDp >= 600
 
@@ -262,41 +298,62 @@ class MainActivity : ComponentActivity() {
                     },
                     bottomBar = {
                         if (!useRail) {
-                            Column(modifier = Modifier.background(palette.navSurface)) {
-                                HorizontalDivider(color = palette.dividerSep)
-                                NavigationBar(
-                                    containerColor = palette.navSurface,
-                                    modifier = Modifier.navigationBarsPadding()
+                            // Compact 4-item Floating Pill Dock (Option A)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(palette.bgPrimary)
+                                    .navigationBarsPadding()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                            ) {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(28.dp),
+                                    color = palette.navSurface,
+                                    border = BorderStroke(1.dp, palette.surfaceStroke),
+                                    shadowElevation = 6.dp
                                 ) {
-                                    navItems.forEach { dest ->
-                                        val selected = state.currentTab == dest.tab
-                                        NavigationBarItem(
-                                            selected = selected,
-                                            onClick = { viewModel.selectTab(dest.tab) },
-                                            icon = {
-                                                Icon(
-                                                    imageVector = dest.icon,
-                                                    contentDescription = stringResource(dest.labelRes)
-                                                )
-                                            },
-                                            label = {
-                                                Text(
-                                                    text = stringResource(dest.labelRes),
-                                                    fontSize = 11.5.sp,
-                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                    maxLines = 1,
-                                                    softWrap = false,
-                                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                                )
-                                            },
-                                            colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = palette.accentPrimary,
-                                                selectedTextColor = palette.accentPrimary,
-                                                indicatorColor = palette.accentContainer,
-                                                unselectedIconColor = palette.textSecondary,
-                                                unselectedTextColor = palette.textSecondary
-                                            )
-                                        )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 6.dp, vertical = 5.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        navItems.forEach { dest ->
+                                            val selected = state.currentTab == dest.tab
+                                            Surface(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .defaultMinSize(minHeight = 46.dp)
+                                                    .clip(RoundedCornerShape(22.dp))
+                                                    .clickable { viewModel.selectTab(dest.tab) },
+                                                shape = RoundedCornerShape(22.dp),
+                                                color = if (selected) palette.accentPrimary else Color.Transparent
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = dest.icon,
+                                                        contentDescription = stringResource(dest.labelRes),
+                                                        tint = if (selected) palette.onCtaInk else palette.textSecondary,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                    Text(
+                                                        text = stringResource(dest.labelRes),
+                                                        color = if (selected) palette.onCtaInk else palette.textSecondary,
+                                                        fontSize = 11.5.sp,
+                                                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -354,14 +411,19 @@ class MainActivity : ComponentActivity() {
                                 MainTab.LOOKUP -> LookupScreen(
                                     state = state,
                                     formatCopy = viewModel::formatAddressForCopy,
+                                    formatContextCopy = viewModel::formatContextCopy,
+                                    onSelectSubMode = viewModel::selectLookupSubMode,
                                     onQueryChange = { viewModel.updateQuery(it) },
                                     onSubmitQuery = viewModel::submitCurrentQueryToHistory,
                                     onClearHistory = viewModel::clearRecentHistory,
                                     onFilterModeChange = viewModel::setSearchFilterMode,
+                                    onBatchInputChange = viewModel::updateBatchInput,
+                                    onRunBatchConvert = viewModel::runBatchConvert,
                                     onRequestGpsLookup = ::triggerGpsFlow,
                                     onOpenWardDetail = { code, street ->
                                         viewModel.openWardDetail(code, street)
                                     },
+                                    onOpenQrCard = viewModel::openQrCard,
                                     onCopyText = ::copyWithFeedback,
                                     onPinWard = { ward, street, hint ->
                                         viewModel.startPinWard(ward, street, hint)
@@ -390,6 +452,7 @@ class MainActivity : ComponentActivity() {
                                     onOpenWardDetail = { pinned ->
                                         viewModel.openWardDetail(pinned.wardCode, pinned.streetNote)
                                     },
+                                    onOpenQrCard = viewModel::openQrCard,
                                     onCopyAddress = ::copyWithFeedback,
                                     onOpenMaps = ::openMaps,
                                     onRemovePinned = viewModel::removePinnedAddress
@@ -401,6 +464,7 @@ class MainActivity : ComponentActivity() {
                                     onDynamicColorChange = viewModel::setDynamicColor,
                                     onCopyFormatChange = viewModel::setCopyFormatMode,
                                     onOpenUrl = ::openUrl,
+                                    onSyncDataOta = viewModel::syncDatabaseOta,
                                     onCheckUpdates = {
                                         if (state.latestFoundTag != null) {
                                             viewModel.openPendingUpdateDialog()
@@ -454,7 +518,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = palette.accentPrimary,
-                                    contentColor = Color.White
+                                    contentColor = palette.onCtaInk
                                 )
                             ) {
                                 Text(stringResource(R.string.gps_allow_cta))
@@ -489,8 +553,19 @@ class MainActivity : ComponentActivity() {
                                 .ifBlank { detail.ward.legacySummary }
                             viewModel.startPinWard(detail.ward, detail.streetContext, hint)
                         },
+                        onOpenQrCard = viewModel::openQrCard,
                         onOpenMaps = ::openMaps,
-                        onShare = ::shareText
+                        onShare = ::shareText,
+                        onReportIssueUrl = ::openUrl
+                    )
+                }
+
+                // Offline Scannable QR Card Dialog
+                state.qrCardPayload?.let { qrPayload ->
+                    QrAddressCardDialog(
+                        payload = qrPayload,
+                        onCopyText = ::copyWithFeedback,
+                        onDismiss = viewModel::dismissQrCard
                     )
                 }
 

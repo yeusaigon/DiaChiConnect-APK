@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -25,7 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.ui.draw.clip
+import vn.connectopen.diachi.ui.components.ProvinceSceneBanner
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -55,7 +59,9 @@ import vn.connectopen.diachi.domain.VnTextNormalizer
 import vn.connectopen.diachi.ui.CatalogMode
 import vn.connectopen.diachi.ui.DiaChiUiState
 import vn.connectopen.diachi.ui.NewProvinceFilter
+import vn.connectopen.diachi.ui.components.ProvinceSceneBanner
 import vn.connectopen.diachi.ui.components.StatusPill
+import vn.connectopen.diachi.ui.components.getProvinceVisualSpec
 import vn.connectopen.diachi.ui.theme.LocalBrandPalette
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -111,30 +117,31 @@ fun CatalogScreen(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf(
                             CatalogMode.NEW_34 to R.string.catalog_mode_new,
-                            CatalogMode.LEGACY_63 to R.string.catalog_mode_legacy
+                            CatalogMode.LEGACY_63 to R.string.catalog_mode_legacy,
+                            CatalogMode.PAPERWORK_GUIDE to R.string.catalog_mode_guide
                         ).forEach { (mode, labelRes) ->
                             val selected = state.catalogMode == mode
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .defaultMinSize(minHeight = 44.dp)
+                                    .defaultMinSize(minHeight = 42.dp)
                                     .clickable { onCatalogModeChange(mode) },
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (selected) palette.accentPrimary else palette.tonalButtonBg
+                                shape = RoundedCornerShape(999.dp),
+                                color = if (selected) palette.cyanPrimary else palette.tonalButtonBg
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp),
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = stringResource(labelRes),
-                                        color = if (selected) Color.White else palette.textPrimary,
-                                        fontSize = 13.5.sp,
+                                        color = if (selected) palette.onCyanInk else palette.textPrimary,
+                                        fontSize = 12.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         softWrap = false,
@@ -189,43 +196,45 @@ fun CatalogScreen(
                         }
                     }
 
-                    val hintRes = if (inSubLevel) {
-                        R.string.catalog_search_ward_hint
-                    } else {
-                        R.string.catalog_search_province_hint
-                    }
+                    if (state.catalogMode != CatalogMode.PAPERWORK_GUIDE) {
+                        val hintRes = if (inSubLevel) {
+                            R.string.catalog_search_ward_hint
+                        } else {
+                            R.string.catalog_search_province_hint
+                        }
 
-                    OutlinedTextField(
-                        value = state.catalogFilterQuery,
-                        onValueChange = onFilterQueryChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(
-                                text = stringResource(hintRes),
-                                fontSize = 13.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Outlined.Search, contentDescription = null, tint = palette.accentPrimary)
-                        },
-                        trailingIcon = {
-                            if (state.catalogFilterQuery.isNotEmpty()) {
-                                IconButton(onClick = { onFilterQueryChange("") }) {
-                                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_clear))
+                        OutlinedTextField(
+                            value = state.catalogFilterQuery,
+                            onValueChange = onFilterQueryChange,
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = {
+                                Text(
+                                    text = stringResource(hintRes),
+                                    fontSize = 13.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Search, contentDescription = null, tint = palette.cyanPrimary)
+                            },
+                            trailingIcon = {
+                                if (state.catalogFilterQuery.isNotEmpty()) {
+                                    IconButton(onClick = { onFilterQueryChange("") }) {
+                                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_clear))
+                                    }
                                 }
-                            }
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = palette.accentPrimary,
-                            unfocusedBorderColor = palette.surfaceStroke,
-                            focusedContainerColor = palette.surfaceLowest,
-                            unfocusedContainerColor = palette.surfaceLowest
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = palette.cyanPrimary,
+                                unfocusedBorderColor = palette.surfaceStroke,
+                                focusedContainerColor = palette.surface,
+                                unfocusedContainerColor = palette.surface
+                            )
                         )
-                    )
+                    }
 
                     if (state.catalogMode == CatalogMode.NEW_34 && state.selectedNewProvince == null) {
                         Row(
@@ -272,65 +281,75 @@ fun CatalogScreen(
                     passFilter && passQuery
                 }
 
-                items(filtered, key = { "newp_${it.code}" }) { prov ->
-                    Surface(
+                val paired = filtered.chunked(2)
+                items(paired, key = { row -> row.joinToString("_") { it.code } }) { rowProvs ->
+                    Row(
                         modifier = Modifier
                             .widthIn(max = 760.dp)
-                            .fillMaxWidth()
-                            .clickable { onOpenNewProvince(prov) },
-                        shape = RoundedCornerShape(16.dp),
-                        color = palette.surfaceLow,
-                        border = BorderStroke(1.dp, palette.surfaceStroke)
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                        rowProvs.forEach { prov ->
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .clickable { onOpenNewProvince(prov) },
+                                shape = RoundedCornerShape(18.dp),
+                                color = palette.surfaceLow,
+                                border = BorderStroke(1.dp, palette.surfaceStroke)
                             ) {
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = prov.fullName,
-                                        color = palette.textPrimary,
-                                        fontSize = 15.5.sp,
-                                        fontWeight = FontWeight.Bold
+                                Column {
+                                    val visualSpec = getProvinceVisualSpec(prov.code)
+                                    ProvinceSceneBanner(
+                                        provinceCode = prov.code,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(78.dp)
                                     )
-                                    StatusPill(
-                                        text = stringResource(
-                                            if (prov.isMerged) R.string.badge_merged_province else R.string.badge_kept_province
-                                        ),
-                                        backgroundColor = if (prov.isMerged) palette.badgeMergedBg else palette.badgeKeptBg,
-                                        textColor = if (prov.isMerged) palette.badgeMergedText else palette.badgeKeptText
-                                    )
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Text(
+                                            text = prov.name,
+                                            color = palette.textPrimary,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = buildString {
+                                                append("${prov.wardCount} xã")
+                                                if (prov.postalPrefix.isNotBlank()) append(" · BC ${prov.postalPrefix.substringBefore(',')}")
+                                            },
+                                            color = palette.cyanPrimary,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = visualSpec.landmarkLabel,
+                                            color = palette.textSecondary,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        StatusPill(
+                                            text = stringResource(
+                                                if (prov.isMerged) R.string.badge_merged_province else R.string.badge_kept_province
+                                            ),
+                                            backgroundColor = if (prov.isMerged) palette.badgeMergedBg else palette.badgeKeptBg,
+                                            textColor = if (prov.isMerged) palette.badgeMergedText else palette.badgeKeptText
+                                        )
+                                    }
                                 }
-                                Text(
-                                    text = if (prov.isMerged) {
-                                        stringResource(R.string.province_merged_from, prov.legacyProvinces)
-                                    } else {
-                                        prov.legacyProvinces
-                                    },
-                                    color = palette.textSecondary,
-                                    fontSize = 12.5.sp
-                                )
-                                Text(
-                                    text = stringResource(R.string.ward_count_format, prov.wardCount) +
-                                        if (prov.postalPrefix.isNotBlank()) " · Mã BC: ${prov.postalPrefix}" else "",
-                                    color = palette.accentPrimary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
                             }
-                            Icon(
-                                imageVector = Icons.Outlined.ChevronRight,
-                                contentDescription = null,
-                                tint = palette.textSecondary
-                            )
+                        }
+                        if (rowProvs.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -347,6 +366,82 @@ fun CatalogScreen(
                         onCopy = onCopyText,
                         onPin = { onPinWard(ward) }
                     )
+                }
+            }
+        } else if (state.catalogMode == CatalogMode.PAPERWORK_GUIDE) {
+            item {
+                Surface(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = palette.cyanContainer,
+                    border = BorderStroke(1.dp, palette.surfaceStroke)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Description,
+                            contentDescription = null,
+                            tint = palette.onCyanContainer,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.guide_header_title),
+                                color = palette.onCyanContainer,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = stringResource(R.string.guide_header_subtitle, state.dbMeta.lawDate),
+                                color = palette.textSecondary,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            val guideItems = listOf(
+                "1. CCCD / Thẻ Căn cước đang còn hạn" to
+                    "Người dân tiếp tục sử dụng bình thường cho đến hết thời hạn ghi trên thẻ. Chỉ cập nhật địa chỉ mới trên CSDL Quốc gia về Dân cư / VNeID hoặc khi làm thủ tục cấp đổi định kỳ.",
+                "2. Giấy chứng nhận QSDĐ (Sổ đỏ) & Hợp đồng dân sự" to
+                    "Các giấy tờ đã cấp theo địa giới cũ giữ nguyên giá trị pháp lý, không bắt buộc đi chỉnh lý đồng loạt. Cơ quan đăng ký đất đai chỉ cập nhật tên đơn vị mới khi phát sinh biến động chuyển nhượng, thế chấp hoặc người dân có nhu cầu.",
+                "3. Hóa đơn điện tử, Thuế & Đăng ký kinh doanh" to
+                    "Doanh nghiệp và hộ kinh doanh nên dùng tính năng Sao chép mẫu Form VNeID / Hóa đơn trong app để cập nhật tên phường/xã, tỉnh/thành mới theo danh mục 34 tỉnh & 3.321 đơn vị hành chính.",
+                "4. Đăng ký xe, GPLX, Bảo hiểm xã hội & Ngân hàng" to
+                    "VNeID, Bảo hiểm và Ngân hàng cho phép đồng bộ trực tuyến hoặc cập nhật khi giao dịch tại quầy. Khi gửi chuyển phát nhanh, hãy dùng nút Gửi Ship để đính kèm cả tên cũ đối chiếu."
+            )
+            items(guideItems, key = { it.first }) { (question, answer) ->
+                Surface(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = palette.surfaceLow,
+                    border = BorderStroke(1.dp, palette.surfaceStroke)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            text = question,
+                            color = palette.textPrimary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = answer,
+                            color = palette.textSecondary,
+                            fontSize = 12.5.sp,
+                            lineHeight = 18.5.sp
+                        )
+                    }
                 }
             }
         } else {

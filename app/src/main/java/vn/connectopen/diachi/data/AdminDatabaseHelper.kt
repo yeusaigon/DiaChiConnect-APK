@@ -6,7 +6,9 @@ import android.database.sqlite.SQLiteDatabase
 import vn.connectopen.diachi.domain.SpatialGeometry
 import vn.connectopen.diachi.domain.VnTextNormalizer
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.security.MessageDigest
 
 /**
  * Read-only local SQLite engine backed by pre-packaged `assets/diachi_vn.db`.
@@ -17,6 +19,7 @@ class AdminDatabaseHelper(context: Context) {
 
     private val appContext = context.applicationContext
     private val dbFile: File = appContext.getDatabasePath(DB_NAME)
+    private val otaDbFile: File = appContext.getDatabasePath(OTA_DB_NAME)
 
     @Volatile
     private var dbInstance: SQLiteDatabase? = null
@@ -31,6 +34,21 @@ class AdminDatabaseHelper(context: Context) {
         dbInstance?.let { if (it.isOpen) return it }
         synchronized(this) {
             dbInstance?.let { if (it.isOpen) return it }
+            val otaVersionFile = File(otaDbFile.parentFile, "$OTA_DB_NAME.version")
+            val otaVer = if (otaVersionFile.exists()) otaVersionFile.readText().trim() else ""
+            if (otaDbFile.exists() && otaDbFile.length() >= 100_000L && compareVersions(otaVer, EXPECTED_DB_VERSION) >= 0) {
+                val openedOta = runCatching {
+                    SQLiteDatabase.openDatabase(
+                        otaDbFile.absolutePath,
+                        null,
+                        SQLiteDatabase.OPEN_READONLY
+                    )
+                }.getOrNull()
+                if (openedOta != null) {
+                    dbInstance = openedOta
+                    return openedOta
+                }
+            }
             val stampFile = File(dbFile.parentFile, "$DB_NAME.version")
             val currentStamp = if (stampFile.exists()) stampFile.readText().trim() else ""
             if (!dbFile.exists() || currentStamp != EXPECTED_DB_VERSION || dbFile.length() < 100_000L) {
@@ -53,6 +71,105 @@ class AdminDatabaseHelper(context: Context) {
             dbInstance = opened
             return opened
         }
+    }
+
+    /**
+     * Atomically verifies an OTA SQLite database (SHA-256 + PRAGMA quick_check + table counts)
+     * before hot-swapping the active database handle. Deletes tempFile cleanly on any failure.
+     */
+    fun installVerifiedOtaDatabase(
+        tempDbFile: File,
+        expectedSha256: String,
+        expectedVersion: String
+    ): DatabaseMeta {
+        try {
+            require(tempDbFile.exists() && tempDbFile.length() >= 100_000L) {
+                "File dữ liệu tải về không hợp lệ."
+            }
+            if (expectedSha256.isNotBlank()) {
+                val actual = sha256Hex(tempDbFile)
+                require(actual.equals(expectedSha256.trim(), ignoreCase = true)) {
+                    "Mã kiểm tra SHA-256 không khớp."
+                }
+            }
+            var verifiedMeta: DatabaseMeta? = null
+            SQLiteDatabase.openDatabase(
+                tempDbFile.absolutePath,
+                null,
+                SQLiteDatabase.OPEN_READONLY
+            ).use { testDb ->
+                val check = testDb.rawQuery("PRAGMA quick_check", null).use { c ->
+                    if (c.moveToFirst()) c.getString(0) else ""
+                }
+                require(check.equals("ok", ignoreCase = true)) {
+                    "SQLite quick_check thất bại."
+                }
+                val provCount = testDb.rawQuery("SELECT COUNT(*) FROM provinces", null).use { c ->
+                    if (c.moveToFirst()) c.getInt(0) else 0
+                }
+                val wardCount = testDb.rawQuery("SELECT COUNT(*) FROM wards", null).use { c ->
+                    if (c.moveToFirst()) c.getInt(0) else 0
+                }
+                require(provCount >= 34 && wardCount >= 3300) {
+                    "Thiếu bảng dữ liệu hành chính."
+                }
+                val map = mutableMapOf<String, String>()
+                testDb.rawQuery("SELECT key, value FROM meta", null).use { c ->
+                    while (c.moveToNext()) {
+                        map[c.getString(0)] = c.getString(1)
+                    }
+                }
+                verifiedMeta = DatabaseMeta(
+                    dbVersion = map["db_version"] ?: expectedVersion,
+                    lawDate = map["law_date"] ?: "20/09/2026",
+                    provinceCount = map["province_count"]?.toIntOrNull() ?: provCount,
+                    wardCount = map["ward_count"]?.toIntOrNull() ?: wardCount,
+                    mappingCount = map["mapping_count"]?.toIntOrNull() ?: 11036
+                )
+            }
+
+            synchronized(this) {
+                runCatching { dbInstance?.close() }
+                dbInstance = null
+                knownProvinceNorms = null
+                knownDistrictNorms = null
+
+                otaDbFile.parentFile?.mkdirs()
+                if (otaDbFile.exists()) otaDbFile.delete()
+                if (!tempDbFile.renameTo(otaDbFile)) {
+                    FileInputStream(tempDbFile).use { input ->
+                        FileOutputStream(otaDbFile).use { output ->
+                            input.copyTo(output, bufferSize = 32_768)
+                        }
+                    }
+                }
+                val versionToSave = verifiedMeta?.dbVersion ?: expectedVersion
+                File(otaDbFile.parentFile, "$OTA_DB_NAME.version").writeText(versionToSave)
+                dbInstance = SQLiteDatabase.openDatabase(
+                    otaDbFile.absolutePath,
+                    null,
+                    SQLiteDatabase.OPEN_READONLY
+                )
+            }
+            return verifiedMeta ?: getMeta()
+        } finally {
+            if (tempDbFile.exists()) {
+                runCatching { tempDbFile.delete() }
+            }
+        }
+    }
+
+    private fun sha256Hex(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val buf = ByteArray(32_768)
+        FileInputStream(file).use { input ->
+            while (true) {
+                val n = input.read(buf)
+                if (n <= 0) break
+                digest.update(buf, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     fun getMeta(): DatabaseMeta {
@@ -320,6 +437,115 @@ class AdminDatabaseHelper(context: Context) {
             }
         }
         return out
+    }
+
+    /**
+     * Lists legacy wards that were split across multiple new wards (`scope != 'toàn bộ'`).
+     */
+    fun getSplitMappings(rawQuery: String = "", limit: Int = 50): List<MappingEntry> {
+        val db = ensureCopiedAndOpen()
+        val expanded = VnTextNormalizer.expandSegment(rawQuery)
+        val tokens = expanded.split(' ').filter { it.isNotBlank() }.take(6)
+        val args = mutableListOf<String>()
+        val tokenClause = if (tokens.isEmpty()) {
+            ""
+        } else {
+            val parts = tokens.map { t ->
+                args.add("%$t%")
+                args.add("%$t%")
+                "(old_norm LIKE ? OR new_norm LIKE ?)"
+            }
+            "AND (${parts.joinToString(" AND ")})"
+        }
+        val sql = """
+            SELECT id, old_ward_code, old_ward_name, old_alt_name, old_district_name,
+                   old_province_name, new_ward_code, new_ward_name, new_province_code,
+                   new_province_name, scope, is_recent_2026
+            FROM mappings
+            WHERE scope != 'toàn bộ' $tokenClause
+            ORDER BY old_province_name ASC, old_district_name ASC, old_ward_name ASC
+            LIMIT $limit
+        """.trimIndent()
+        val out = mutableListOf<MappingEntry>()
+        db.rawQuery(sql, args.toTypedArray()).use { c ->
+            while (c.moveToNext()) {
+                out.add(readMapping(c))
+            }
+        }
+        return out
+    }
+
+    /**
+     * Converts a pasted multi-line chat list or batch table into new addresses line by line.
+     */
+    fun convertBatchAddresses(
+        rawInput: String,
+        copyMode: CopyFormatMode
+    ): List<BatchConversionItem> {
+        val lines = VnTextNormalizer.extractBatchLines(rawInput)
+        return lines.mapIndexed { idx, line ->
+            val parsed = parseAndConvertAddress(line)
+            if (parsed != null && parsed.wards.isNotEmpty()) {
+                val leadWard = parsed.wards.first()
+                val formatted = VnTextNormalizer.formatWardAddress(
+                    streetPrefix = parsed.streetPrefix,
+                    wardName = leadWard.name,
+                    provinceName = leadWard.provinceName,
+                    postalCode = leadWard.postalCode,
+                    mode = copyMode
+                )
+                val oldHint = parsed.mappings.firstOrNull()?.formatOldFull()
+                    ?: leadWard.legacySummary
+                val hasSplit = parsed.isMultiSplit || parsed.mappings.any { it.isSplitScope() }
+                BatchConversionItem(
+                    lineIndex = idx + 1,
+                    rawLine = line,
+                    convertedLine = formatted,
+                    wardCode = leadWard.code,
+                    provinceName = leadWard.provinceName,
+                    postalCode = leadWard.postalCode,
+                    oldHint = oldHint,
+                    isSplitWarning = hasSplit,
+                    matched = true
+                )
+            } else {
+                val mapHit = searchMappings(line, splitOnly = false, limit = 1).firstOrNull()
+                val wardHit = mapHit?.let { getWardByCode(it.newWardCode) }
+                    ?: searchWards(line, limit = 1).firstOrNull()
+                if (wardHit != null) {
+                    val formatted = VnTextNormalizer.formatWardAddress(
+                        streetPrefix = "",
+                        wardName = wardHit.name,
+                        provinceName = wardHit.provinceName,
+                        postalCode = wardHit.postalCode,
+                        mode = copyMode
+                    )
+                    BatchConversionItem(
+                        lineIndex = idx + 1,
+                        rawLine = line,
+                        convertedLine = formatted,
+                        wardCode = wardHit.code,
+                        provinceName = wardHit.provinceName,
+                        postalCode = wardHit.postalCode,
+                        oldHint = mapHit?.formatOldFull() ?: wardHit.legacySummary,
+                        isSplitWarning = mapHit?.isSplitScope() == true,
+                        matched = true
+                    )
+                } else {
+                    BatchConversionItem(
+                        lineIndex = idx + 1,
+                        rawLine = line,
+                        convertedLine = line,
+                        wardCode = null,
+                        provinceName = "",
+                        postalCode = "",
+                        oldHint = "",
+                        isSplitWarning = false,
+                        matched = false
+                    )
+                }
+            }
+        }
     }
 
     /**
@@ -678,6 +904,14 @@ class AdminDatabaseHelper(context: Context) {
 
     companion object {
         private const val DB_NAME = "diachi_vn.db"
+        private const val OTA_DB_NAME = "diachi_vn_ota.db"
         private const val EXPECTED_DB_VERSION = "2026.09.20-v2"
+
+        internal fun compareVersions(a: String, b: String): Int {
+            if (a == b) return 0
+            if (a.isBlank()) return -1
+            if (b.isBlank()) return 1
+            return a.compareTo(b)
+        }
     }
 }

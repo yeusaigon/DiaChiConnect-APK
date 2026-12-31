@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DiaChiConnect.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#082038</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_fg</item>
+        <item name="postSplashScreenTheme">@style/Theme.DiaChiConnect</item>
+    </style>
+</resources>

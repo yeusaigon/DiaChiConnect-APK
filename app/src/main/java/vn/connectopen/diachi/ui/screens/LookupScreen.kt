@@ -52,6 +52,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -65,14 +66,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import vn.connectopen.diachi.R
+import vn.connectopen.diachi.data.ContextCopyTemplate
 import vn.connectopen.diachi.data.MappingEntry
 import vn.connectopen.diachi.data.ParsedAddressResult
 import vn.connectopen.diachi.data.PinnedAddress
+import vn.connectopen.diachi.data.QrAddressPayload
 import vn.connectopen.diachi.data.SearchFilterMode
 import vn.connectopen.diachi.data.WardUnit
 import vn.connectopen.diachi.ui.DiaChiUiState
+import vn.connectopen.diachi.ui.LookupSubMode
 import vn.connectopen.diachi.ui.components.StatusPill
 import vn.connectopen.diachi.ui.theme.LocalBrandPalette
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.WarningAmber
 
 private data class HeroConversionCandidate(
     val wardCode: String,
@@ -91,12 +99,24 @@ private data class HeroConversionCandidate(
 fun LookupScreen(
     state: DiaChiUiState,
     formatCopy: (street: String, wardName: String, provinceName: String, postalCode: String) -> String,
+    formatContextCopy: (
+        street: String,
+        wardName: String,
+        provinceName: String,
+        postalCode: String,
+        oldHint: String,
+        template: ContextCopyTemplate
+    ) -> String,
+    onSelectSubMode: (LookupSubMode) -> Unit,
     onQueryChange: (String) -> Unit,
     onSubmitQuery: () -> Unit,
     onClearHistory: () -> Unit,
     onFilterModeChange: (SearchFilterMode) -> Unit,
+    onBatchInputChange: (String) -> Unit,
+    onRunBatchConvert: () -> Unit,
     onRequestGpsLookup: () -> Unit,
     onOpenWardDetail: (wardCode: String, streetContext: String) -> Unit,
+    onOpenQrCard: (QrAddressPayload) -> Unit,
     onCopyText: (String) -> Unit,
     onPinWard: (WardUnit, streetNote: String, oldHint: String) -> Unit,
     modifier: Modifier = Modifier
@@ -122,12 +142,363 @@ fun LookupScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(palette.bgPrimary),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            .background(
+                Brush.verticalGradient(
+                    0f to palette.heroSkyStart.copy(alpha = if (palette.isDark) 0.48f else 0.42f),
+                    0.32f to palette.bgPrimary,
+                    1f to palette.bgPrimary
+                )
+            ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Wise-Style Split Converter Bento Block (Old Input ⇅ New Result)
+        // 0. Expressive Segmented Mode Switch: [1 Địa chỉ] | [Hàng loạt] | [Xã tách]
+        item {
+            Surface(
+                modifier = Modifier
+                    .widthIn(max = 760.dp)
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(999.dp),
+                color = palette.surfaceLow,
+                border = BorderStroke(1.dp, palette.surfaceStroke)
+            ) {
+                Row(
+                    modifier = Modifier.padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    listOf(
+                        LookupSubMode.SINGLE to R.string.submode_single,
+                        LookupSubMode.BATCH to R.string.submode_batch,
+                        LookupSubMode.SPLIT to R.string.submode_split
+                    ).forEach { (subMode, labelRes) ->
+                        val selected = state.lookupSubMode == subMode
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 38.dp)
+                                .clickable { onSelectSubMode(subMode) },
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (selected) palette.cyanPrimary else Color.Transparent
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    color = if (selected) palette.onCyanInk else palette.textSecondary,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (state.lookupSubMode == LookupSubMode.BATCH) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = palette.surfaceLow,
+                        border = BorderStroke(1.5.dp, palette.surfaceStroke)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.submode_batch),
+                                    color = palette.textPrimary,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.batch_load_sample),
+                                        color = palette.cyanPrimary,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier
+                                            .clickable {
+                                                onBatchInputChange(
+                                                    "1. Phường 4, Quận Gò Vấp, TP.HCM\n2. Phường Bến Nghé, Quận 1, TP.HCM\n3. Thuận An, Bình Dương"
+                                                )
+                                            }
+                                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                                    )
+                                    Text(
+                                        text = if (state.batchInput.isEmpty()) stringResource(R.string.converter_paste_short)
+                                        else stringResource(R.string.action_clear),
+                                        color = palette.accentPrimary,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier
+                                            .clickable {
+                                                if (state.batchInput.isEmpty()) {
+                                                    val clip = clipboard.getText()?.text?.trim().orEmpty()
+                                                    if (clip.isNotEmpty()) onBatchInputChange(clip)
+                                                } else {
+                                                    onBatchInputChange("")
+                                                }
+                                            }
+                                            .padding(horizontal = 4.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                            OutlinedTextField(
+                                value = state.batchInput,
+                                onValueChange = onBatchInputChange,
+                                placeholder = {
+                                    Text(
+                                        text = stringResource(R.string.batch_input_hint),
+                                        fontSize = 12.5.sp
+                                    )
+                                },
+                                minLines = 3,
+                                maxLines = 6,
+                                shape = RoundedCornerShape(14.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = palette.cyanPrimary,
+                                    unfocusedBorderColor = palette.surfaceStroke,
+                                    focusedContainerColor = palette.surface,
+                                    unfocusedContainerColor = palette.surface
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+
+                    if (state.batchResults.isNotEmpty()) {
+                        val matchedOnly = state.batchResults.filter { it.matched }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(22.dp),
+                            color = palette.surfaceLow,
+                            border = BorderStroke(1.5.dp, palette.cyanPrimary)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.batch_result_summary,
+                                            matchedOnly.size,
+                                            state.batchResults.size
+                                        ),
+                                        color = palette.cyanPrimary,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.batch_lines_count, state.batchResults.size),
+                                        color = palette.textSecondary,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
+                                state.batchResults.forEach { row ->
+                                    Surface(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable(enabled = row.wardCode != null) {
+                                                row.wardCode?.let { onOpenWardDetail(it, "") }
+                                            },
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = palette.surface,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (row.isSplitWarning) palette.badgeSplitText else palette.surfaceStroke
+                                        )
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = if (row.matched) {
+                                                        "${row.lineIndex}. ${row.convertedLine}" +
+                                                            if (row.postalCode.isNotBlank()) " · ${row.postalCode}" else ""
+                                                    } else {
+                                                        "${row.lineIndex}. ${row.rawLine}"
+                                                    },
+                                                    color = palette.textPrimary,
+                                                    fontSize = 13.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                if (row.isSplitWarning) {
+                                                    StatusPill(
+                                                        text = stringResource(R.string.submode_split),
+                                                        backgroundColor = palette.badgeSplitBg,
+                                                        textColor = palette.badgeSplitText
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                text = if (row.matched) {
+                                                    stringResource(R.string.arrow_old_to_new, row.rawLine)
+                                                } else {
+                                                    stringResource(R.string.batch_unmatched)
+                                                },
+                                                color = if (row.matched) palette.textSecondary else palette.badgeMergedText,
+                                                fontSize = 12.sp
+                                            )
+                                        }
+                                    }
+                                }
+
+                                if (matchedOnly.isNotEmpty()) {
+                                    Button(
+                                        onClick = {
+                                            val allText = matchedOnly.joinToString("\n") {
+                                                if (it.postalCode.isNotBlank()) "${it.convertedLine} (${it.postalCode})"
+                                                else it.convertedLine
+                                            }
+                                            onCopyText(allText)
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .defaultMinSize(minHeight = 46.dp),
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = palette.accentPrimary,
+                                            contentColor = palette.onCtaInk
+                                        )
+                                    ) {
+                                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Text(
+                                            text = stringResource(R.string.batch_copy_all, matchedOnly.size),
+                                            modifier = Modifier.padding(start = 6.dp),
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (state.lookupSubMode == LookupSubMode.SPLIT) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = palette.badgeSplitBg,
+                        border = BorderStroke(1.dp, palette.badgeSplitText.copy(alpha = 0.45f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.WarningAmber,
+                                    contentDescription = null,
+                                    tint = palette.badgeSplitText,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.split_showcase_title, state.splitShowcaseMappings.size),
+                                    color = palette.badgeSplitText,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.split_showcase_subtitle),
+                                color = palette.textPrimary,
+                                fontSize = 12.sp,
+                                lineHeight = 17.5.sp
+                            )
+                            FilledTonalButton(
+                                onClick = onRequestGpsLookup,
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = palette.cyanContainer,
+                                    contentColor = palette.onCyanContainer
+                                )
+                            ) {
+                                Icon(Icons.Outlined.MyLocation, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Text(
+                                    text = stringResource(R.string.split_gps_cta),
+                                    modifier = Modifier.padding(start = 6.dp),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = state.query,
+                        onValueChange = onQueryChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = {
+                            Text(text = stringResource(R.string.search_hint), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = palette.cyanPrimary,
+                            unfocusedBorderColor = palette.surfaceStroke,
+                            focusedContainerColor = palette.surfaceLow,
+                            unfocusedContainerColor = palette.surfaceLow
+                        )
+                    )
+                }
+            }
+            items(state.splitShowcaseMappings, key = { "splitlist_${it.id}" }) { mapping ->
+                MappingResultCard(
+                    mapping = mapping,
+                    formattedNew = formatCopy("", mapping.newWardName, mapping.newProvinceName, ""),
+                    onClick = { onOpenWardDetail(mapping.newWardCode, "") },
+                    onCopy = onCopyText
+                )
+            }
+        } else {
+        // 1. Option A Split Converter Bento Block (Old Input ⇅ New Result)
         item {
             Column(
                 modifier = Modifier
@@ -245,9 +616,9 @@ fun LookupScreen(
                                 onFilterModeChange(nextMode)
                             },
                         shape = CircleShape,
-                        color = palette.accentPrimary,
-                        border = BorderStroke(3.5.dp, palette.bgPrimary),
-                        shadowElevation = 4.dp
+                        color = palette.swapRingBg,
+                        border = BorderStroke(3.dp, palette.swapRingBorder),
+                        shadowElevation = 5.dp
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -397,6 +768,81 @@ fun LookupScreen(
                                 )
                             }
 
+                            // 1-Tap Context Templates: Form VNeID · Gửi Ship · Thẻ QR
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                listOf(
+                                    ContextCopyTemplate.FORM_VNEID to R.string.template_vneid,
+                                    ContextCopyTemplate.SHIP_COMPARE to R.string.template_ship
+                                ).forEach { (tpl, labelRes) ->
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = palette.cyanContainer,
+                                        border = BorderStroke(1.dp, palette.surfaceStroke),
+                                        modifier = Modifier.clickable {
+                                            val ward = heroMatch.wardUnit
+                                            val text = formatContextCopy(
+                                                heroMatch.streetContext,
+                                                ward?.name ?: heroMatch.headlineShort,
+                                                ward?.provinceName ?: "",
+                                                ward?.postalCode ?: "",
+                                                heroMatch.oldSourceLine,
+                                                tpl
+                                            )
+                                            onCopyText(text)
+                                        }
+                                    ) {
+                                        Text(
+                                            text = stringResource(labelRes),
+                                            color = palette.onCyanContainer,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                        )
+                                    }
+                                }
+                                heroMatch.wardUnit?.let { unit ->
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = palette.surfaceLow,
+                                        border = BorderStroke(1.dp, palette.surfaceStroke),
+                                        modifier = Modifier.clickable {
+                                            onOpenQrCard(
+                                                QrAddressPayload(
+                                                    title = heroMatch.streetContext.ifBlank { unit.shortName },
+                                                    wardCode = unit.code,
+                                                    wardName = unit.name,
+                                                    provinceName = unit.provinceName,
+                                                    postalCode = unit.postalCode,
+                                                    streetNote = heroMatch.streetContext,
+                                                    oldHint = heroMatch.oldSourceLine
+                                                )
+                                            )
+                                        }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(Icons.Outlined.QrCode2, contentDescription = null, tint = palette.cyanPrimary, modifier = Modifier.size(14.dp))
+                                            Text(
+                                                text = stringResource(R.string.template_qr_card),
+                                                color = palette.textPrimary,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -411,7 +857,7 @@ fun LookupScreen(
                                     shape = RoundedCornerShape(14.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = palette.accentPrimary,
-                                        contentColor = Color.White
+                                        contentColor = palette.onCtaInk
                                     )
                                 ) {
                                     Icon(
@@ -909,6 +1355,8 @@ fun LookupScreen(
                     )
                 }
             }
+        }
+
         }
 
         item { Spacer(modifier = Modifier.height(12.dp)) }

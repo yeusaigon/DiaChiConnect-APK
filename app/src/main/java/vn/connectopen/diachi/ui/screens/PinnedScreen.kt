@@ -26,7 +26,9 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -42,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,8 +52,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.connectopen.diachi.R
 import vn.connectopen.diachi.data.PinnedAddress
+import vn.connectopen.diachi.data.QrAddressPayload
 import vn.connectopen.diachi.domain.VnTextNormalizer
 import vn.connectopen.diachi.ui.DiaChiUiState
+import vn.connectopen.diachi.ui.components.QrCodeCanvas
+import vn.connectopen.diachi.ui.components.QrShareHelper
 import vn.connectopen.diachi.ui.components.StatusPill
 import vn.connectopen.diachi.ui.theme.LocalBrandPalette
 
@@ -61,12 +67,14 @@ fun PinnedScreen(
     formatCopy: (street: String, wardName: String, provinceName: String, postalCode: String) -> String,
     onFilterChange: (String) -> Unit,
     onOpenWardDetail: (PinnedAddress) -> Unit,
+    onOpenQrCard: (QrAddressPayload) -> Unit,
     onCopyAddress: (String) -> Unit,
     onOpenMaps: (lat: Double, lon: Double, label: String) -> Unit,
     onRemovePinned: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalBrandPalette.current
+    val context = LocalContext.current
     val normQuery = remember(state.pinnedFilterQuery) {
         VnTextNormalizer.normalize(state.pinnedFilterQuery)
     }
@@ -161,6 +169,141 @@ fun PinnedScreen(
                 }
             }
         } else {
+            val lead = filtered.first()
+            val leadPayload = QrAddressPayload(
+                title = lead.label,
+                wardCode = lead.wardCode,
+                wardName = lead.wardName,
+                provinceName = lead.provinceName,
+                postalCode = lead.postalCode,
+                streetNote = lead.streetNote,
+                oldHint = lead.oldAddressHint
+            )
+            item {
+                Surface(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.surfaceLow,
+                    border = BorderStroke(1.5.dp, palette.cyanPrimary)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            StatusPill(
+                                text = "${stringResource(R.string.template_qr_card)} · ${lead.label}",
+                                backgroundColor = palette.cyanContainer,
+                                textColor = palette.onCyanContainer
+                            )
+                            if (lead.postalCode.isNotBlank()) {
+                                Text(
+                                    text = stringResource(R.string.badge_postal, lead.postalCode),
+                                    color = palette.textSecondary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            QrCodeCanvas(
+                                content = QrShareHelper.buildQrText(leadPayload),
+                                modifier = Modifier
+                                    .size(92.dp)
+                                    .clickable { onOpenQrCard(leadPayload) }
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Text(
+                                    text = lead.wardName,
+                                    color = palette.textPrimary,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    text = lead.provinceName,
+                                    color = palette.cyanPrimary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                if (lead.oldAddressHint.isNotBlank()) {
+                                    Text(
+                                        text = stringResource(R.string.arrow_old_to_new, lead.oldAddressHint),
+                                        color = palette.textSecondary,
+                                        fontSize = 12.sp,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = { QrShareHelper.shareQrCardPng(context, leadPayload) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 42.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = palette.accentPrimary,
+                                    contentColor = palette.onCtaInk
+                                )
+                            ) {
+                                Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Text(
+                                    text = stringResource(R.string.qr_share_image),
+                                    modifier = Modifier.padding(start = 6.dp),
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    onCopyAddress(
+                                        formatCopy(lead.streetNote, lead.wardName, lead.provinceName, lead.postalCode)
+                                    )
+                                },
+                                modifier = Modifier.defaultMinSize(minHeight = 42.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp)
+                            ) {
+                                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Text(
+                                    text = stringResource(R.string.action_copy),
+                                    modifier = Modifier.padding(start = 5.dp),
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             items(filtered, key = { it.id }) { item ->
                 val formattedNew = formatCopy(
                     item.streetNote,
@@ -252,9 +395,10 @@ fun PinnedScreen(
 
                         HorizontalDivider(color = palette.dividerSep)
 
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Button(
                                 onClick = { onCopyAddress(formattedNew) },
@@ -263,7 +407,7 @@ fun PinnedScreen(
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = palette.accentPrimary,
-                                    contentColor = Color.White
+                                    contentColor = palette.onCtaInk
                                 )
                             ) {
                                 Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -279,6 +423,34 @@ fun PinnedScreen(
 
                             OutlinedButton(
                                 onClick = {
+                                    onOpenQrCard(
+                                        QrAddressPayload(
+                                            title = item.label,
+                                            wardCode = item.wardCode,
+                                            wardName = item.wardName,
+                                            provinceName = item.provinceName,
+                                            postalCode = item.postalCode,
+                                            streetNote = item.streetNote,
+                                            oldHint = item.oldAddressHint
+                                        )
+                                    )
+                                },
+                                modifier = Modifier.defaultMinSize(minHeight = 40.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Icon(Icons.Outlined.QrCode2, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Text(
+                                    text = stringResource(R.string.template_qr_card),
+                                    modifier = Modifier.padding(start = 4.dp),
+                                    fontSize = 12.5.sp,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+
+                            OutlinedButton(
+                                onClick = {
                                     onOpenMaps(
                                         item.centerLat,
                                         item.centerLon,
@@ -287,12 +459,12 @@ fun PinnedScreen(
                                 },
                                 modifier = Modifier.defaultMinSize(minHeight = 40.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                             ) {
                                 Icon(Icons.Outlined.Map, contentDescription = null, modifier = Modifier.size(15.dp))
                                 Text(
                                     text = stringResource(R.string.action_open_maps),
-                                    modifier = Modifier.padding(start = 5.dp),
+                                    modifier = Modifier.padding(start = 4.dp),
                                     fontSize = 12.5.sp,
                                     maxLines = 1,
                                     softWrap = false

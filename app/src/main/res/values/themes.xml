@@ -6,7 +6,7 @@
     </style>
 
     <style name="Theme.DiaChiConnect.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#0F172A</item>
+        <item name="windowSplashScreenBackground">#A5F3FC</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_fg</item>
         <item name="postSplashScreenTheme">@style/Theme.DiaChiConnect</item>
     </style>

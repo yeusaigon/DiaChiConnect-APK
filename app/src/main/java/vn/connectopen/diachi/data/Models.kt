@@ -4,6 +4,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 enum class CopyFormatMode { FULL, SHORT, WITH_POSTAL }
 
+enum class ContextCopyTemplate { STANDARD, FORM_VNEID, SHIP_COMPARE }
+
 enum class SearchFilterMode { ALL, OLD_TO_NEW, NEW_UNITS, SPLIT_ONLY }
 
 data class DatabaseMeta(
@@ -62,6 +64,9 @@ data class MappingEntry(
         val parts = listOf(oldWardName, oldDistrictName, oldProvinceName).filter { it.isNotBlank() }
         return parts.joinToString(", ")
     }
+
+    fun isSplitScope(): Boolean =
+        scope.isNotBlank() && !scope.equals("toàn bộ", ignoreCase = true)
 }
 
 data class LegacyProvinceSummary(
@@ -98,6 +103,28 @@ data class ParsedAddressResult(
     val isMultiSplit: Boolean
 )
 
+data class BatchConversionItem(
+    val lineIndex: Int,
+    val rawLine: String,
+    val convertedLine: String,
+    val wardCode: String?,
+    val provinceName: String,
+    val postalCode: String,
+    val oldHint: String,
+    val isSplitWarning: Boolean,
+    val matched: Boolean
+)
+
+data class QrAddressPayload(
+    val title: String,
+    val wardCode: String,
+    val wardName: String,
+    val provinceName: String,
+    val postalCode: String,
+    val streetNote: String,
+    val oldHint: String
+)
+
 data class GpsLookupResult(
     val ward: WardUnit,
     val isExactPolygonHit: Boolean,
@@ -105,3 +132,18 @@ data class GpsLookupResult(
     val latitude: Double,
     val longitude: Double
 )
+
+data class DataManifestInfo(
+    val dbVersion: String,
+    val lawDate: String,
+    val dbDownloadUrl: String,
+    val sha256: String,
+    val sizeBytes: Long,
+    val notes: String
+)
+
+sealed class DataSyncOutcome {
+    data class UpToDate(val currentDbVersion: String) : DataSyncOutcome()
+    data class Updated(val newMeta: DatabaseMeta, val notes: String) : DataSyncOutcome()
+    data class Error(val reason: String) : DataSyncOutcome()
+}

@@ -20,12 +20,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -58,10 +61,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import vn.connectopen.diachi.BuildConfig
 import vn.connectopen.diachi.R
 import vn.connectopen.diachi.data.AppReleaseUpdate
 import vn.connectopen.diachi.data.MappingEntry
+import vn.connectopen.diachi.data.QrAddressPayload
 import vn.connectopen.diachi.ui.PinDraft
 import vn.connectopen.diachi.ui.WardDetailState
 import vn.connectopen.diachi.ui.theme.LocalBrandPalette
@@ -183,7 +188,7 @@ fun ConnectAuthorCard(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = palette.accentPrimary,
-                            contentColor = Color.White
+                            contentColor = palette.onCtaInk
                         )
                     ) {
                         Text(
@@ -270,7 +275,7 @@ fun UpdateAvailableDialog(
                 onClick = { onUpdate(update) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accentPrimary,
-                    contentColor = Color.White
+                    contentColor = palette.onCtaInk
                 )
             ) {
                 Text(text = stringResource(R.string.update_cta))
@@ -353,7 +358,7 @@ fun PinAddressDialog(
                 onClick = { onSave(label, street) },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accentPrimary,
-                    contentColor = Color.White
+                    contentColor = palette.onCtaInk
                 )
             ) {
                 Text(stringResource(R.string.action_save))
@@ -367,6 +372,123 @@ fun PinAddressDialog(
     )
 }
 
+@Composable
+fun QrAddressCardDialog(
+    payload: QrAddressPayload,
+    onCopyText: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalBrandPalette.current
+    val context = LocalContext.current
+    val qrContent = remember(payload) { QrShareHelper.buildQrText(payload) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = palette.surfaceLowest,
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.QrCode2,
+                    contentDescription = null,
+                    tint = palette.cyanPrimary
+                )
+                Text(
+                    text = stringResource(R.string.qr_card_title),
+                    color = palette.textPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.5.sp
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = palette.cyanContainer,
+                    border = BorderStroke(1.dp, palette.surfaceStroke)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (payload.title.isNotBlank()) {
+                            StatusPill(
+                                text = payload.title,
+                                backgroundColor = palette.surfaceLowest,
+                                textColor = palette.onCyanContainer
+                            )
+                        }
+                        QrCodeCanvas(
+                            content = qrContent,
+                            modifier = Modifier.size(168.dp)
+                        )
+                        Text(
+                            text = payload.wardName,
+                            color = palette.textPrimary,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            text = buildString {
+                                append(payload.provinceName)
+                                if (payload.postalCode.isNotBlank()) append(" · BC ${payload.postalCode}")
+                            },
+                            color = palette.textSecondary,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (payload.oldHint.isNotBlank()) {
+                            Text(
+                                text = stringResource(R.string.arrow_old_to_new, payload.oldHint),
+                                color = palette.textSecondary,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { QrShareHelper.shareQrCardPng(context, payload) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.accentPrimary,
+                    contentColor = palette.onCtaInk
+                )
+            ) {
+                Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(
+                    text = stringResource(R.string.qr_share_image),
+                    modifier = Modifier.padding(start = 6.dp),
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        },
+        dismissButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { onCopyText(qrContent) }) {
+                    Text(stringResource(R.string.action_copy))
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        }
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun WardDetailBottomSheet(
@@ -375,8 +497,10 @@ fun WardDetailBottomSheet(
     onDismiss: () -> Unit,
     onCopyAddress: (String) -> Unit,
     onPinWard: () -> Unit,
+    onOpenQrCard: (QrAddressPayload) -> Unit,
     onOpenMaps: (lat: Double, lon: Double, label: String) -> Unit,
-    onShare: (String) -> Unit
+    onShare: (String) -> Unit,
+    onReportIssueUrl: (String) -> Unit
 ) {
     val palette = LocalBrandPalette.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -578,7 +702,7 @@ fun WardDetailBottomSheet(
                 }
             }
 
-            // Option 3 Primary Full-Width Copy Button + 2-Column Secondary Row
+            // Option 3 Primary Full-Width Copy Button + Secondary Rows
             Button(
                 onClick = { onCopyAddress(formattedAddress) },
                 modifier = Modifier
@@ -587,7 +711,7 @@ fun WardDetailBottomSheet(
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accentPrimary,
-                    contentColor = Color.White
+                    contentColor = palette.onCtaInk
                 )
             ) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(17.dp))
@@ -609,17 +733,58 @@ fun WardDetailBottomSheet(
                         .weight(1f)
                         .defaultMinSize(minHeight = 44.dp),
                     shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = palette.surfaceLow,
-                        contentColor = palette.textPrimary
+                        containerColor = palette.cyanContainer,
+                        contentColor = palette.onCyanContainer
                     )
                 ) {
                     Icon(Icons.Outlined.BookmarkAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(
                         text = stringResource(R.string.action_pin),
-                        modifier = Modifier.padding(start = 5.dp),
-                        fontSize = 12.5.sp,
+                        modifier = Modifier.padding(start = 4.dp),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                FilledTonalButton(
+                    onClick = {
+                        val oldHint = detail.mappings
+                            .filterNot { it.isRecent2026 }
+                            .take(2)
+                            .joinToString("; ") { it.formatOldFull() }
+                            .ifBlank { ward.legacySummary }
+                        onOpenQrCard(
+                            QrAddressPayload(
+                                title = detail.streetContext.ifBlank { ward.shortName },
+                                wardCode = ward.code,
+                                wardName = ward.name,
+                                provinceName = ward.provinceName,
+                                postalCode = ward.postalCode,
+                                streetNote = detail.streetContext,
+                                oldHint = oldHint
+                            )
+                        )
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 44.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = palette.surfaceLow,
+                        contentColor = palette.textPrimary
+                    )
+                ) {
+                    Icon(Icons.Outlined.QrCode2, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = stringResource(R.string.template_qr_card),
+                        modifier = Modifier.padding(start = 4.dp),
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false,
@@ -635,7 +800,7 @@ fun WardDetailBottomSheet(
                         .weight(1f)
                         .defaultMinSize(minHeight = 44.dp),
                     shape = RoundedCornerShape(14.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = palette.surfaceLow,
                         contentColor = palette.textPrimary
@@ -644,8 +809,8 @@ fun WardDetailBottomSheet(
                     Icon(Icons.Outlined.Map, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(
                         text = stringResource(R.string.action_open_maps),
-                        modifier = Modifier.padding(start = 5.dp),
-                        fontSize = 12.5.sp,
+                        modifier = Modifier.padding(start = 4.dp),
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false,
@@ -669,7 +834,7 @@ fun WardDetailBottomSheet(
                     modifier = Modifier.defaultMinSize(minHeight = 44.dp),
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, palette.surfaceStroke),
-                    contentPadding = PaddingValues(horizontal = 12.dp)
+                    contentPadding = PaddingValues(horizontal = 10.dp)
                 ) {
                     Icon(
                         Icons.Outlined.Share,
@@ -677,6 +842,25 @@ fun WardDetailBottomSheet(
                         modifier = Modifier.size(16.dp)
                     )
                 }
+            }
+
+            // Crowdsourced accuracy issue report (GitHub Issues, zero backend, opens browser only on click)
+            TextButton(
+                onClick = {
+                    val issueTitle = Uri.encode("[Sai sót địa danh] ${ward.name}, ${ward.provinceName} (${ward.code})")
+                    val issueBody = Uri.encode("Đơn vị: ${ward.name} (${ward.code})\nTỉnh: ${ward.provinceName}\nMã bưu chính hiện tại: ${ward.postalCode}\nNội dung cần chỉnh sửa:\n")
+                    onReportIssueUrl("https://github.com/yeusaigon/DiaChiConnect-APK/issues/new?title=$issueTitle&body=$issueBody")
+                },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(15.dp), tint = palette.textSecondary)
+                Text(
+                    text = stringResource(R.string.report_issue_button),
+                    modifier = Modifier.padding(start = 6.dp),
+                    color = palette.textSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }

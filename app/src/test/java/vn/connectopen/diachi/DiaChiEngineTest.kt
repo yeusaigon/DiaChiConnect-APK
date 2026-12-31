@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import vn.connectopen.diachi.data.ContextCopyTemplate
 import vn.connectopen.diachi.data.CopyFormatMode
 import vn.connectopen.diachi.data.GitHubUpdateChecker
 import vn.connectopen.diachi.domain.SpatialGeometry
@@ -134,5 +135,66 @@ class DiaChiEngineTest {
         assertFalse(parsed.releaseNotes.contains(".kt"))
         assertFalse(parsed.releaseNotes.contains("**"))
         assertNull(GitHubUpdateChecker.parseReleaseJson(json, "1.1.0"))
+    }
+
+    @Test
+    fun extractBatchLinesCleansPrefixesAndBullets() {
+        val raw = """
+            1. Phường 4, Quận Gò Vấp, TP.HCM
+            - Xã Hòa Khánh Đông, Đức Hòa
+            • Cống Vị, Ba Đình, HN
+            
+        """.trimIndent()
+        val lines = VnTextNormalizer.extractBatchLines(raw)
+        assertEquals(3, lines.size)
+        assertEquals("Phường 4, Quận Gò Vấp, TP.HCM", lines[0])
+        assertEquals("Xã Hòa Khánh Đông, Đức Hòa", lines[1])
+        assertEquals("Cống Vị, Ba Đình, HN", lines[2])
+    }
+
+    @Test
+    fun formatContextualCopySupportsFormVneidAndShipping() {
+        val form = VnTextNormalizer.formatContextualCopy(
+            streetPrefix = "12 Nguyễn Văn Bảo",
+            wardName = "Phường Hạnh Thông",
+            provinceName = "Thành phố Hồ Chí Minh",
+            postalCode = "71423",
+            oldHint = "Phường 4, Quận Gò Vấp",
+            template = ContextCopyTemplate.FORM_VNEID,
+            baseMode = CopyFormatMode.FULL
+        )
+        assertTrue(form.contains("Tỉnh/Thành phố: Thành phố Hồ Chí Minh"))
+        assertTrue(form.contains("Phường/Xã/Đặc khu: Phường Hạnh Thông"))
+        assertTrue(form.contains("Mã bưu chính: 71423"))
+
+        val ship = VnTextNormalizer.formatContextualCopy(
+            streetPrefix = "",
+            wardName = "Phường Hạnh Thông",
+            provinceName = "Thành phố Hồ Chí Minh",
+            postalCode = "71423",
+            oldHint = "Phường 4, Quận Gò Vấp",
+            template = ContextCopyTemplate.SHIP_COMPARE,
+            baseMode = CopyFormatMode.FULL
+        )
+        assertEquals("Phường Hạnh Thông, Thành phố Hồ Chí Minh (trước sáp nhập: Phường 4, Quận Gò Vấp) · Mã BC: 71423", ship)
+    }
+
+    @Test
+    fun dataManifestParserChecksVersionAndFields() {
+        val manifestJson = """
+            {
+              "db_version": "2026.10.01-v3",
+              "law_date": "01/10/2026",
+              "db_url": "https://github.com/yeusaigon/DiaChiConnect-APK/releases/download/data-latest/diachi_vn.db.gz",
+              "sha256": "deadbeef1234",
+              "size_bytes": 1200500,
+              "notes": "Bổ sung điều chỉnh 3 xã"
+            }
+        """.trimIndent()
+        val newer = GitHubUpdateChecker.parseDataManifestJson(manifestJson, "2026.09.20-v2")
+        assertNotNull(newer)
+        assertEquals("2026.10.01-v3", newer!!.dbVersion)
+        assertEquals("deadbeef1234", newer.sha256)
+        assertNull(GitHubUpdateChecker.parseDataManifestJson(manifestJson, "2026.10.01-v3"))
     }
 }

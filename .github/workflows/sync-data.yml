@@ -1,0 +1,56 @@
+name: Verify Administrative Data & Manifest
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 1'
+  push:
+    branches: [ main ]
+    paths:
+      - 'data/data_manifest.json'
+      - 'app/src/main/assets/diachi_vn.db'
+
+jobs:
+  verify-data-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SQLite integrity & SHA-256 against manifest
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, sqlite3
+
+          manifest_path = "data/data_manifest.json"
+          db_path = "app/src/main/assets/diachi_vn.db"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              manifest = json.load(f)
+
+          actual_size = os.path.getsize(db_path)
+          with open(db_path, "rb") as f:
+              actual_sha = hashlib.sha256(f.read()).hexdigest()
+
+          assert manifest["sha256"] == actual_sha, f"SHA mismatch: {manifest['sha256']} != {actual_sha}"
+          assert int(manifest["size_bytes"]) == actual_size, f"Size mismatch: {manifest['size_bytes']} != {actual_size}"
+
+          conn = sqlite3.connect(db_path)
+          qc = conn.execute("PRAGMA quick_check").fetchone()[0]
+          assert qc == "ok", f"PRAGMA quick_check failed: {qc}"
+          p = conn.execute("SELECT COUNT(*) FROM provinces").fetchone()[0]
+          w = conn.execute("SELECT COUNT(*) FROM wards").fetchone()[0]
+          m = conn.execute("SELECT COUNT(*) FROM mappings").fetchone()[0]
+          print(f"Verified DB v={manifest['db_version']} sha256={actual_sha[:12]}.. P={p} W={w} M={m}")
+          assert p == 34 and w >= 3300 and m >= 10000
+          PY
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Run unit tests (GitHub & Play flavors)
+        run: |
+          chmod +x gradlew
+          ./gradlew testGithubReleaseUnitTest testPlayReleaseUnitTest

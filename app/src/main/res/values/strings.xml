@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DiaChi Connect</string>
+    <string name="author_name">Phan Minh Trí</string>
+
+    <!-- Bottom / Rail Navigation -->
+    <string name="nav_lookup">Tra cứu</string>
+    <string name="nav_catalog">Danh mục</string>
+    <string name="nav_pinned">Đã ghim</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Lookup Screen -->
+    <string name="lookup_hero_subtitle">Đổi địa chỉ cũ ↔ mới toàn quốc · 34 Tỉnh/Thành · 3.321 Phường/Xã</string>
+    <string name="search_hint">Gõ tên xã/phường hoặc dán địa chỉ cũ…</string>
+    <string name="action_paste_convert">Dán</string>
+    <string name="action_clear">Xóa</string>
+    <string name="action_gps_here">Vị trí hiện tại của tôi</string>
+    <string name="action_gps_checking">Đang xác định vị trí offline…</string>
+    <string name="gps_rationale_title">Xác định Phường/Xã mới bằng GPS</string>
+    <string name="gps_rationale_body">Ứng dụng chỉ đọc tọa độ một lần ngay trên máy để đối chiếu ranh giới 3.321 Phường/Xã hoàn toàn offline. Tọa độ không bao giờ được gửi ra ngoài.</string>
+    <string name="gps_allow_cta">Cho phép vị trí</string>
+    <string name="gps_not_found">Không tìm thấy đơn vị hành chính Việt Nam tại tọa độ này.</string>
+    <string name="gps_outside_boundary">Gần ranh giới · Đề xuất gần nhất (%1$.1f km)</string>
+    <string name="gps_exact_hit">Đang đứng tại (Offline GPS)</string>
+    <string name="gps_permission_denied" formatted="false">Bạn chưa cấp quyền vị trí. Có thể tra cứu 100% bình thường qua ô tìm kiếm.</string>
+    <string name="gps_provider_disabled">Hãy bật GPS / Vị trí trên thiết bị để xác định phường xã đang đứng.</string>
+
+    <!-- Filter Modes -->
+    <string name="filter_all">Tất cả</string>
+    <string name="filter_old_to_new">Cũ → Mới</string>
+    <string name="filter_new_only">ĐV Mới (3.321)</string>
+    <string name="filter_split_only">Tách / Một phần</string>
+
+    <!-- Smart Converter Output -->
+    <string name="converter_card_title">Quy đổi địa chỉ thông minh</string>
+    <string name="converter_street_kept">Số nhà / Đường giữ nguyên: %1$s</string>
+    <string name="converter_multi_split_note">Địa danh cũ được chia tách; hãy chọn đúng phần khu vực tương ứng:</string>
+
+    <!-- Results & Cards -->
+    <string name="section_new_units">Đơn vị hành chính mới (%1$d)</string>
+    <string name="section_old_mappings">Đối chiếu từ địa danh cũ (%1$d)</string>
+    <string name="section_recent_lookups">Tra cứu gần đây</string>
+    <string name="section_quick_samples">Gợi ý thử nhanh</string>
+    <string name="sample_query_1">Phường 4, Quận Gò Vấp, TP.HCM</string>
+    <string name="sample_query_2">Phường Bến Nghé, Quận 1</string>
+    <string name="sample_query_3">Cống Vị, Ba Đình, Hà Nội</string>
+    <string name="sample_query_4">Thuận An, Bình Dương</string>
+    <string name="clear_history_short">Xóa lịch sử</string>
+    <string name="empty_search_title">Không tìm thấy kết quả phù hợp</string>
+    <string name="empty_search_body">Thử gõ tên không dấu, tên phường/xã cũ hoặc chọn trực tiếp trong tab Danh mục.</string>
+    <string name="badge_postal">Mã BC: %1$s</string>
+    <string name="badge_merged_province">Hợp nhất</string>
+    <string name="badge_kept_province">Giữ tên tỉnh</string>
+    <string name="badge_upgrade_2026">Cập nhật 2026</string>
+    <string name="arrow_old_to_new">Cũ: %1$s</string>
+    <string name="ward_count_format">%1$d xã/phường</string>
+    <string name="province_merged_from">Hợp nhất từ: %1$s</string>
+
+    <!-- Common Actions -->
+    <string name="action_copy">Sao chép</string>
+    <string name="action_pin">Ghim nhớ</string>
+    <string name="action_open_maps">Bản đồ</string>
+    <string name="action_share">Chia sẻ</string>
+    <string name="action_details">Chi tiết</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_delete">Xóa</string>
+    <string name="copied_snackbar">Đã chép: %1$s</string>
+
+    <!-- Detail Sheet -->
+    <string name="detail_unit_code">Mã ĐVHC: %1$s</string>
+    <string name="detail_postal_code">Mã bưu chính</string>
+    <string name="detail_area">Diện tích</string>
+    <string name="detail_area_value">%1$.2f km²</string>
+    <string name="detail_population">Dân số</string>
+    <string name="detail_resolution">Căn cứ pháp lý</string>
+    <string name="detail_formed_from">Hình thành từ các đơn vị cũ (%1$d)</string>
+    <string name="detail_no_old_items">Giữ nguyên / điều chỉnh theo danh mục hành chính mới.</string>
+    <string name="detail_old_alt">Tên danh mục cũ khác: %1$s</string>
+
+    <!-- Pin Dialog -->
+    <string name="pin_dialog_title">Ghim vào Sổ nhớ địa chỉ</string>
+    <string name="pin_label_hint">Nhãn gợi nhớ (VD: Nhà riêng, Công ty, Quê…)</string>
+    <string name="pin_street_hint">Số nhà / Đường (tùy chọn)</string>
+    <string name="pin_preset_home">Nhà riêng</string>
+    <string name="pin_preset_work">Cơ quan</string>
+    <string name="pin_preset_hometown">Quê nhà</string>
+    <string name="pin_preset_customer">Khách hàng</string>
+    <string name="pin_saved_snackbar">Đã ghim "%1$s" vào Sổ nhớ</string>
+
+    <!-- Catalog Screen -->
+    <string name="catalog_mode_new">34 Tỉnh mới</string>
+    <string name="catalog_mode_legacy">63 Tỉnh cũ</string>
+    <string name="catalog_filter_all">Tất cả (%1$d)</string>
+    <string name="catalog_filter_merged">Hợp nhất (%1$d)</string>
+    <string name="catalog_filter_kept">Giữ nguyên (%1$d)</string>
+    <string name="catalog_filter_cities">Thành phố (%1$d)</string>
+    <string name="catalog_search_province_hint">Lọc nhanh tên tỉnh/thành hoặc tỉnh cũ…</string>
+    <string name="catalog_search_ward_hint">Lọc nhanh phường/xã trong tỉnh…</string>
+    <string name="catalog_back_provinces">← Tất cả tỉnh</string>
+    <string name="catalog_back_districts">← Tất cả quận/huyện</string>
+    <string name="legacy_districts_count">%1$d quận/huyện cũ · %2$d ĐV xã cũ</string>
+    <string name="legacy_district_wards_count">%1$d phường/xã/thị trấn cũ</string>
+
+    <!-- Pinned Screen -->
+    <string name="pinned_empty_title">Sổ nhớ địa chỉ đang trống</string>
+    <string name="pinned_empty_body">Khi tra cứu một phường/xã mới còn khó nhớ, hãy bấm "Ghim nhớ" để lưu tên cũ ↔ mới tại đây và sao chép trong 1 chạm.</string>
+    <string name="pinned_label_new">MỚI</string>
+    <string name="pinned_label_old">CŨ</string>
+    <string name="pinned_search_hint">Tìm nhanh địa chỉ đã ghim…</string>
+
+    <!-- Settings, Legal & Author Card -->
+    <string name="settings_appearance">Giao diện &amp; Hiển thị</string>
+    <string name="theme_system">Hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối (OLED)</string>
+    <string name="brand_color_label">Bảng màu</string>
+    <string name="brand_palette_name">Mặc định</string>
+    <string name="color_material_you">Material You</string>
+    <string name="settings_copy_format">Định dạng sao chép mặc định</string>
+    <string name="copy_format_full">Đầy đủ (Phường X, Thành phố Y)</string>
+    <string name="copy_format_short">Ngắn gọn (X, Y)</string>
+    <string name="copy_format_postal">Kèm mã bưu chính</string>
+
+    <string name="settings_database_info">Cơ sở dữ liệu Offline</string>
+    <string name="db_stats_summary">%1$d Tỉnh/Thành · %2$d Xã/Phường/Đặc khu · %3$d đối chiếu cũ ↔ mới</string>
+    <string name="db_law_date">Hiệu lực văn bản cập nhật đến: %1$s</string>
+
+    <string name="settings_legal_privacy">Pháp lý, Quyền riêng tư &amp; Nguồn dữ liệu</string>
+    <string name="disclaimer_non_gov_title">Tuyên bố Miễn trừ Cơ quan Nhà nước</string>
+    <string name="disclaimer_non_gov_body">DiaChi Connect là ứng dụng tiện ích cộng đồng độc lập, KHÔNG thuộc và KHÔNG đại diện cho bất kỳ cơ quan Chính phủ hay đơn vị hành chính nào. Dữ liệu chỉ phục vụ tra cứu tham khảo; khi làm thủ tục pháp lý quan trọng vui lòng đối chiếu với văn bản chính thức và Cơ sở dữ liệu quốc gia về Dân cư.</string>
+    <string name="privacy_summary_title">Quyền riêng tư &amp; An toàn dữ liệu</string>
+    <string name="privacy_summary_body" formatted="false">• Không quảng cáo, không theo dõi hành vi, không thu thập dữ liệu cá nhân.\n• Sổ địa chỉ đã ghim và lịch sử tìm kiếm lưu 100% cục bộ trên thiết bị.\n• Quyền Vị trí (GPS) chỉ xin khi bạn chủ động bấm kiểm tra vị trí đang đứng và xử lý hoàn toàn offline bằng dữ liệu ranh giới tích hợp sẵn.</string>
+    <string name="open_data_sources_title">Nguồn dữ liệu mở &amp; Ghi công</string>
+    <string name="open_data_sources_body">• Danh mục 34 tỉnh, 3.321 xã/phường &amp; bảng đối chiếu 11.036 đơn vị cũ-mới tổng hợp theo Nghị quyết 202/2025/QH15, các Nghị quyết UBTVQH15/16 và Nghị quyết 39/2026/QH16 từ dữ liệu mở Địa Chỉ Việt (CC BY 4.0).\n• Ranh giới địa lý, mã bưu chính và dữ liệu sáp nhập trước 7/2025 đối chiếu từ thanglequoc/vietnamese-provinces-database v5.2.0 (MIT) &amp; quangtam/vietnam-address-database (MIT).</string>
+    <string name="view_online_privacy">Chính sách bảo mật AppsViet</string>
+    <string name="view_online_disclaimer">Miễn trừ trách nhiệm</string>
+    <string name="privacy_url">https://appsviet.com/chinh-sach-bao-mat/</string>
+    <string name="disclaimer_url">https://appsviet.com/mien-tru-trach-nhiem/</string>
+
+    <string name="check_button">Kiểm tra</string>
+    <string name="checking_updates">Đang kiểm…</string>
+    <string name="update_button_tag">Cập nhật %1$s</string>
+    <string name="update_dialog_title">Có bản cập nhật mới (v%1$s)</string>
+    <string name="update_dialog_compare">Hiện tại: v%1$s → Mới: v%2$s</string>
+    <string name="update_cta">Cập nhật</string>
+    <string name="update_later">Để sau</string>
+    <string name="update_up_to_date">Bạn đang dùng phiên bản mới nhất.</string>
+    <string name="update_check_failed">Chưa kiểm tra được cập nhật (%1$s).</string>
+    <string name="play_flavor_badge">Offline</string>
+</resources>

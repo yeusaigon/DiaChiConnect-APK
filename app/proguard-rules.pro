@@ -1,0 +1,3 @@
+-keepattributes *Annotation*
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**

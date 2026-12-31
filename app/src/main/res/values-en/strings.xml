@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DiaChi Connect</string>
+    <string name="author_name">Phan Minh Trí</string>
+
+    <!-- Bottom / Rail Navigation -->
+    <string name="nav_lookup">Lookup</string>
+    <string name="nav_catalog">Directory</string>
+    <string name="nav_pinned">Pinned</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Lookup Screen -->
+    <string name="lookup_hero_subtitle">Vietnam Old ↔ New Address Converter · 34 Provinces · 3,321 Wards</string>
+    <string name="search_hint">Type old/new ward or paste a full old address…</string>
+    <string name="action_paste_convert">Paste</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_gps_here">My Current Location</string>
+    <string name="action_gps_checking">Locating ward offline…</string>
+    <string name="gps_rationale_title">Detect New Ward via Offline GPS</string>
+    <string name="gps_rationale_body">Location is read once locally on-device to match against the 3,321 Vietnam ward boundaries offline. Your coordinates are never uploaded.</string>
+    <string name="gps_allow_cta">Allow Location</string>
+    <string name="gps_not_found">No Vietnam administrative unit found at these coordinates.</string>
+    <string name="gps_outside_boundary">Near border · Nearest match (%1$.1f km)</string>
+    <string name="gps_exact_hit">Current Location (Offline GPS)</string>
+    <string name="gps_permission_denied" formatted="false">Location permission denied. You can still use all offline search features.</string>
+    <string name="gps_provider_disabled">Please enable device GPS / Location services to detect your current ward.</string>
+
+    <!-- Filter Modes -->
+    <string name="filter_all">All</string>
+    <string name="filter_old_to_new">Old → New</string>
+    <string name="filter_new_only">New Units (3,321)</string>
+    <string name="filter_split_only">Split / Partial</string>
+
+    <!-- Smart Converter Output -->
+    <string name="converter_card_title">Smart Address Conversion</string>
+    <string name="converter_street_kept">Street / House kept: %1$s</string>
+    <string name="converter_multi_split_note">This legacy unit was divided; choose the matching area:</string>
+
+    <!-- Results & Cards -->
+    <string name="section_new_units">New Administrative Units (%1$d)</string>
+    <string name="section_old_mappings">Legacy-to-New Mappings (%1$d)</string>
+    <string name="section_recent_lookups">Recent Lookups</string>
+    <string name="section_quick_samples">Quick Examples</string>
+    <string name="sample_query_1">Phường 4, Quận Gò Vấp, TP.HCM</string>
+    <string name="sample_query_2">Phường Bến Nghé, Quận 1</string>
+    <string name="sample_query_3">Cống Vị, Ba Đình, Hà Nội</string>
+    <string name="sample_query_4">Thuận An, Bình Dương</string>
+    <string name="clear_history_short">Clear history</string>
+    <string name="empty_search_title">No matching units found</string>
+    <string name="empty_search_body">Try typing without accents, using an old ward name, or browsing the Directory tab.</string>
+    <string name="badge_postal">Postal: %1$s</string>
+    <string name="badge_merged_province">Merged</string>
+    <string name="badge_kept_province">Unmerged</string>
+    <string name="badge_upgrade_2026">2026 Update</string>
+    <string name="arrow_old_to_new">Old: %1$s</string>
+    <string name="ward_count_format">%1$d wards</string>
+    <string name="province_merged_from">Merged from: %1$s</string>
+
+    <!-- Common Actions -->
+    <string name="action_copy">Copy</string>
+    <string name="action_pin">Pin</string>
+    <string name="action_open_maps">Maps</string>
+    <string name="action_share">Share</string>
+    <string name="action_details">Details</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="copied_snackbar">Copied: %1$s</string>
+
+    <!-- Detail Sheet -->
+    <string name="detail_unit_code">Admin Code: %1$s</string>
+    <string name="detail_postal_code">Postal Code</string>
+    <string name="detail_area">Area</string>
+    <string name="detail_area_value">%1$.2f km²</string>
+    <string name="detail_population">Population</string>
+    <string name="detail_resolution">Legal Resolution</string>
+    <string name="detail_formed_from">Formed from legacy units (%1$d)</string>
+    <string name="detail_no_old_items">Retained / aligned under updated administrative directory.</string>
+    <string name="detail_old_alt">Alternate legacy spelling: %1$s</string>
+
+    <!-- Pin Dialog -->
+    <string name="pin_dialog_title">Pin to Quick Address Book</string>
+    <string name="pin_label_hint">Label (e.g., Home, Office, Hometown…)</string>
+    <string name="pin_street_hint">Street / House number (optional)</string>
+    <string name="pin_preset_home">Home</string>
+    <string name="pin_preset_work">Office</string>
+    <string name="pin_preset_hometown">Hometown</string>
+    <string name="pin_preset_customer">Client</string>
+    <string name="pin_saved_snackbar">Pinned "%1$s" to Address Book</string>
+
+    <!-- Catalog Screen -->
+    <string name="catalog_mode_new">34 New</string>
+    <string name="catalog_mode_legacy">63 Legacy</string>
+    <string name="catalog_filter_all">All (%1$d)</string>
+    <string name="catalog_filter_merged">Merged (%1$d)</string>
+    <string name="catalog_filter_kept">Unmerged (%1$d)</string>
+    <string name="catalog_filter_cities">Cities (%1$d)</string>
+    <string name="catalog_search_province_hint">Filter new or old province name…</string>
+    <string name="catalog_search_ward_hint">Filter wards/communes…</string>
+    <string name="catalog_back_provinces">← All provinces</string>
+    <string name="catalog_back_districts">← All districts</string>
+    <string name="legacy_districts_count">%1$d legacy districts · %2$d old units</string>
+    <string name="legacy_district_wards_count">%1$d legacy wards/communes</string>
+
+    <!-- Pinned Screen -->
+    <string name="pinned_empty_title">No pinned addresses yet</string>
+    <string name="pinned_empty_body">Tap "Pin" on any hard-to-remember new ward to keep its old ↔ new mapping here for 1-tap copying.</string>
+    <string name="pinned_label_new">NEW</string>
+    <string name="pinned_label_old">OLD</string>
+    <string name="pinned_search_hint">Search pinned addresses…</string>
+
+    <!-- Settings, Legal & Author Card -->
+    <string name="settings_appearance">Appearance &amp; Display</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark (OLED)</string>
+    <string name="brand_color_label">Accent</string>
+    <string name="brand_palette_name">Default</string>
+    <string name="color_material_you">Material You</string>
+    <string name="settings_copy_format">Default Copy Format</string>
+    <string name="copy_format_full">Full (Phường X, Thành phố Y)</string>
+    <string name="copy_format_short">Short (X, Y)</string>
+    <string name="copy_format_postal">With Postal Code</string>
+
+    <string name="settings_database_info">Offline Database</string>
+    <string name="db_stats_summary">%1$d Provinces · %2$d Wards/Zones · %3$d old ↔ new rules</string>
+    <string name="db_law_date">Legislation effective up to: %1$s</string>
+
+    <string name="settings_legal_privacy">Legal, Privacy &amp; Open Data</string>
+    <string name="disclaimer_non_gov_title">Government Non-Affiliation Disclaimer</string>
+    <string name="disclaimer_non_gov_body">DiaChi Connect is an independent community utility and is NOT affiliated with or endorsed by any government agency. Data is provided for reference lookup; please verify against official public decrees and the National Population Database for formal legal filings.</string>
+    <string name="privacy_summary_title">Privacy &amp; Data Safety</string>
+    <string name="privacy_summary_body" formatted="false">• Zero ads, zero analytics trackers, zero personal data collection.\n• Pinned addresses and search history remain 100% locally on your device.\n• Location permission (GPS) is optional, requested only when tapped, and matched strictly offline against bundled ward polygons.</string>
+    <string name="open_data_sources_title">Open Data Attribution</string>
+    <string name="open_data_sources_body">• 34 provinces, 3,321 wards &amp; 11,036 old-new mappings compiled from public resolutions (Res. 202/2025/QH15, UBTVQH15/16 &amp; Res. 39/2026/QH16) via Dia Chi Viet open data (CC BY 4.0).\n• Geographic boundaries, postal codes &amp; pre-07/2025 mergers cross-referenced with thanglequoc/vietnamese-provinces-database v5.2.0 (MIT) &amp; quangtam/vietnam-address-database (MIT).</string>
+    <string name="view_online_privacy">AppsViet Privacy Policy</string>
+    <string name="view_online_disclaimer">Disclaimer</string>
+    <string name="privacy_url">https://appsviet.com/chinh-sach-bao-mat/</string>
+    <string name="disclaimer_url">https://appsviet.com/mien-tru-trach-nhiem/</string>
+
+    <string name="check_button">Check</string>
+    <string name="checking_updates">Checking…</string>
+    <string name="update_button_tag">Update %1$s</string>
+    <string name="update_dialog_title">New update available (v%1$s)</string>
+    <string name="update_dialog_compare">Current: v%1$s → Latest: v%2$s</string>
+    <string name="update_cta">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_up_to_date">You are using the latest version.</string>
+    <string name="update_check_failed">Could not check updates (%1$s).</string>
+    <string name="play_flavor_badge">Offline</string>
+</resources>
